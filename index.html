@@ -984,6 +984,7 @@ document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active')
 if (btn) btn.classList.add('active');
 applyTranslations();
 renderShards();
+<div class="shard-card">
 addLog(lang === 'es' ? 'Idioma cambiado a Español.' : lang === 'en' ? 'Language switched to English.' : 'Idioma alterado para Português.', 'info');
 }
 function applyTranslations() {
