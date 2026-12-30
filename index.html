@@ -823,11 +823,11 @@
         thRange: "Consultas de Rango",
         thGdpr: "Cumplimiento Legal (GDPR)",
         thWhen: "Cuándo elegirla",
-scenarios: {
-hashed: {
-title: "Hashed Sharding: Distribución Uniforme de Escrituras",
-desc: "Calcula un hash MD5 de la Shard Key para dispersar escrituras aleatoriamente y evitar cuellos de botella."
-},
+        scenarios: {
+            hashed: {
+            title: "Hashed Sharding: Distribución Uniforme de Escrituras",
+            desc: "Calcula un hash MD5 de la Shard Key para dispersar escrituras aleatoriamente y evitar cuellos de botella."
+            },
 ranged: {
 title: "Ranged Sharding: Consultas de Rango vs. Hotspots",
 desc: "Ordena los documentos por rangos contiguos. Si la llave crece con el tiempo (timestamp), todas las escrituras golpean el último Shard."
