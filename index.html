@@ -37,7 +37,6 @@
       flex-direction: column;
     }
 
-    /* Header Corporativo */
     header {
       background-color: #00151F;
       border-bottom: 1px solid var(--border-color);
@@ -78,7 +77,6 @@
       gap: 12px;
     }
 
-    /* Selector de Idioma */
     .lang-switcher {
       display: flex;
       background-color: var(--bg-panel);
@@ -117,7 +115,6 @@
       border-radius: 999px;
     }
 
-    /* Tabs de Escenarios */
     .tabs {
       display: flex;
       background-color: var(--bg-panel);
@@ -152,7 +149,6 @@
       font-weight: 600;
     }
 
-    /* Layout Principal */
     .main-container {
       display: grid;
       grid-template-columns: 320px 1fr;
@@ -165,7 +161,6 @@
       }
     }
 
-    /* Panel Lateral de Controles */
     aside {
       background-color: var(--bg-panel);
       border-right: 1px solid var(--border-color);
@@ -276,7 +271,6 @@
       flex-shrink: 0;
     }
 
-    /* Lienzo de Arquitectura */
     .canvas-area {
       padding: 22px;
       display: flex;
@@ -328,7 +322,6 @@
       font-weight: 600;
     }
 
-    /* Capas de Arquitectura */
     .arch-diagram {
       display: flex;
       flex-direction: column;
@@ -365,7 +358,6 @@
       width: 100%;
     }
 
-    /* Tarjetas de Componentes */
     .node-card {
       background-color: var(--bg-card);
       border: 1.5px solid var(--border-color);
@@ -429,7 +421,6 @@
       border: 1px solid rgba(0, 163, 224, 0.4);
     }
 
-    /* Shards y Chunks */
     .shards-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -542,7 +533,6 @@
       border-color: var(--accent-red);
     }
 
-    /* Tabla Comparativa */
     .comparison-view {
       display: none;
       background-color: var(--bg-panel);
@@ -570,7 +560,6 @@
       background-color: var(--bg-dark);
     }
 
-    /* Bitácora */
     .log-panel {
       background-color: #00151F;
       border: 1px solid var(--border-color);
@@ -620,7 +609,6 @@
 </head>
 <body>
 
-  <!-- Header con Logo Corporativo Oficial MongoDB -->
   <header>
     <div class="brand">
       <svg xmlns="http://w3.org" viewBox="0 0 1102 278" fill="none">
@@ -647,7 +635,6 @@
     </div>
   </header>
 
-  <!-- Pestañas de Estrategias -->
   <nav class="tabs">
     <button id="tabHashed" class="tab-btn active" onclick="setScenario('hashed', this)">Hashed Sharding (Distribución Uniforme)</button>
     <button id="tabRanged" class="tab-btn" onclick="setScenario('ranged', this)">Ranged Sharding (Riesgo de Hotspot)</button>
@@ -655,9 +642,7 @@
     <button id="tabCompare" class="tab-btn" onclick="setScenario('compare', this)">Comparativa para Decidir</button>
   </nav>
 
-  <!-- Cuerpo Principal -->
   <div class="main-container">
-    <!-- Controles Laterales -->
     <aside>
       <div class="control-group">
         <label id="lblShardKey" class="control-label">Shard Key Activa</label>
@@ -698,7 +683,6 @@
       </div>
     </aside>
 
-    <!-- Lienzo Visual -->
     <main class="canvas-area">
       <div class="scenario-banner">
         <div>
@@ -711,9 +695,7 @@
         </div>
       </div>
 
-      <!-- Diagrama Interactivo -->
       <div id="diagramView" class="arch-diagram">
-        <!-- Capa 1: Routers & Config Servers -->
         <div class="layer">
           <span id="layerRoutingTitle" class="layer-title">Capa de Enrutamiento y Metadatos</span>
           <div class="nodes-row">
@@ -739,14 +721,12 @@
           </div>
         </div>
 
-        <!-- Capa 2: Shards -->
         <div class="layer" style="width:100%;">
           <span id="layerShardsTitle" class="layer-title">Capa de Almacenamiento (Shards = Replica Sets Independientes · Clic para alternar estado)</span>
           <div id="shardsGrid" class="shards-grid"></div>
         </div>
       </div>
 
-      <!-- Vista Comparativa -->
       <div id="compareView" class="comparison-view">
         <table>
           <thead>
@@ -762,7 +742,6 @@
         </table>
       </div>
 
-      <!-- Bitácora en Vivo -->
       <div>
         <div class="log-header">
           <span id="lblLogTitle">📋 Bitácora de Operaciones, Enrutamiento y Fallas</span>
@@ -801,10 +780,10 @@
         btnFailConfig: "⚠️ Degradar Config Servers",
         lblChunks: "Gestión de Chunks (Balancer)",
         btnBalancer: "⚖️ Ejecutar Balancer Manual",
-        btnReset: "Reiniciar Clúster",
-lblLegend: "Guía Visual",
-legOk: "Ruta óptima / Targeted (1 Shard)",
-legWarn: "Scatter-Gather (Todos los Shards)",
+        btnReset: "↺ Reiniciar Clúster",
+        lblLegend: "Guía Visual",
+        legOk: "Ruta óptima / Targeted (1 Shard)",
+        legWarn: "Scatter-Gather(Todos los Shards)",
 legErr: "Hotspot / Nodo No Disponible",
 legZone: "Zone Tag (Aislamiento geográfico)",
 lblLatency: "Latencia Est.:",
@@ -984,7 +963,6 @@ document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active')
 if (btn) btn.classList.add('active');
 applyTranslations();
 renderShards();
-<div class="shard-card">
 addLog(lang === 'es' ? 'Idioma cambiado a Español.' : lang === 'en' ? 'Language switched to English.' : 'Idioma alterado para Português.', 'info');
 }
 function applyTranslations() {
@@ -1306,10 +1284,6 @@ box.prepend(entry);
 function clearLogs() {
 document.getElementById('logBox').innerHTML = '';
 }
-// Inicialización
 applyTranslations();
 initShards();
-addLog('Visualizador de Arquitectura Sharding & Chaos inicializado.', 'ok');  
-
-
-```<FollowUp>
+addLog('Visualizador de Arquitectura Sharding & Chaos inicializado.', 'ok');
