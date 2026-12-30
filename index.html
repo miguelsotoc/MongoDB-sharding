@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MongoDB Atlas · Sharding & Chaos Architecture Visualizer</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #001E2B;
+      --bg-panel: #092634;
+      --bg-card: #0D3142;
+      --border-color: #1C4558;
+      --mongo-green: #00ED64;
+      --mongo-green-dim: rgba(0, 237, 100, 0.15);
+      --text-main: #FFFFFF;
+      --text-muted: #9FB1BD;
+      --accent-blue: #00A3E0;
+      --accent-amber: #FFC010;
+      --accent-red: #FF4D4D;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header Corporativo */
+    header {
+      background-color: #00151F;
+      border-bottom: 1px solid var(--border-color);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand svg {
+      height: 28px;
+      width: auto;
+    }
+
+    .brand-divider {
+      height: 24px;
+      width: 1px;
+      background-color: var(--border-color);
+    }
+
+    .brand h1 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Selector de Idioma */
+    .lang-switcher {
+      display: flex;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .lang-btn:hover {
+      color: var(--text-main);
+    }
+
+    .lang-btn.active {
+      background-color: var(--mongo-green);
+      color: #001E2B;
+    }
+
+    .badge-arch {
+      background: var(--mongo-green-dim);
+      color: var(--mongo-green);
+      border: 1px solid rgba(0, 237, 100, 0.35);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* Tabs de Escenarios */
+    .tabs {
+      display: flex;
+      background-color: var(--bg-panel);
+      padding: 6px 24px;
+      border-bottom: 1px solid var(--border-color);
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      background-color: rgba(255, 255, 255, 0.04);
+    }
+
+    .tab-btn.active {
+      background-color: var(--bg-card);
+      color: var(--mongo-green);
+      border-color: var(--mongo-green);
+      font-weight: 600;
+    }
+
+    /* Layout Principal */
+    .main-container {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      flex: 1;
+    }
+
+    @media (max-width: 960px) {
+      .main-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Panel Lateral de Controles */
+    aside {
+      background-color: var(--bg-panel);
+      border-right: 1px solid var(--border-color);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .control-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    select, button.action-btn {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
+    }
+
+    select {
+      text-align: left;
+    }
+
+    select:focus {
+      outline: none;
+      border-color: var(--mongo-green);
+    }
+
+    .btn-primary {
+      background-color: var(--mongo-green) !important;
+      color: #001E2B !important;
+      font-weight: 700;
+      border: none !important;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--mongo-green);
+      background-color: #123E52;
+    }
+
+    .btn-danger {
+      border-color: rgba(255, 77, 77, 0.5) !important;
+      color: #FF8080 !important;
+      background-color: rgba(255, 77, 77, 0.08) !important;
+    }
+
+    .btn-danger:hover {
+      background-color: rgba(255, 77, 77, 0.18) !important;
+      border-color: var(--accent-red) !important;
+    }
+
+    .btn-danger.fault-active {
+      background-color: var(--accent-red) !important;
+      color: #FFFFFF !important;
+      font-weight: 600;
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .legend {
+      background-color: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.78rem;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-muted);
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Lienzo de Arquitectura */
+    .canvas-area {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .scenario-banner {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--mongo-green);
+      padding: 14px 18px;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .scenario-banner h2 {
+      font-size: 0.98rem;
+      margin-bottom: 4px;
+    }
+
+    .scenario-banner p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .metrics-pill {
+      display: flex;
+      gap: 10px;
+      font-family: 'Source Code Pro', monospace;
+      font-size: 0.8rem;
+    }
+
+    .metric-box {
+      background-color: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      padding: 6px 12px;
+      border-radius: 6px;
+    }
+
+    .metric-box span {
+      color: var(--mongo-green);
+      font-weight: 600;
+    }
+
+    /* Capas de Arquitectura */
+    .arch-diagram {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      position: relative;
+      padding: 6px 0;
+    }
+
+    .layer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .layer-title {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      background-color: var(--bg-dark);
+      padding: 2px 10px;
+      border-radius: 4px;
+      border: 1px solid var(--border-color);
+    }
+
+    .nodes-row {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    /* Tarjetas de Componentes */
+    .node-card {
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-color);
+      border-radius: 10px;
+      padding: 14px 16px;
+      min-width: 220px;
+      transition: all 0.25s ease;
+      position: relative;
+    }
+
+    .node-card.active-pulse {
+      border-color: var(--mongo-green);
+      box-shadow: 0 0 18px rgba(0, 237, 100, 0.35);
+      transform: translateY(-2px);
+    }
+
+    .node-card.degraded {
+      border-color: var(--accent-red);
+      background-color: rgba(255, 77, 77, 0.1);
+      box-shadow: 0 0 16px rgba(255, 77, 77, 0.25);
+    }
+
+    .node-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .node-title {
+      font-weight: 700;
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .node-tag {
+      font-family: 'Source Code Pro', monospace;
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background-color: var(--bg-dark);
+      color: var(--text-muted);
+    }
+
+    .node-tag.tag-err {
+      background-color: rgba(255, 77, 77, 0.2);
+      color: #FF8080;
+      border: 1px solid var(--accent-red);
+    }
+
+    .zone-badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background-color: rgba(0, 163, 224, 0.15);
+      color: var(--accent-blue);
+      border: 1px solid rgba(0, 163, 224, 0.4);
+    }
+
+    /* Shards y Chunks */
+    .shards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+      width: 100%;
+    }
+
+    .shard-card {
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-color);
+      border-radius: 10px;
+      padding: 16px;
+      transition: all 0.25s ease;
+      cursor: pointer;
+    }
+
+    .shard-card:hover {
+      border-color: #2E6A87;
+    }
+
+    .shard-card.active-pulse {
+      border-color: var(--mongo-green);
+      box-shadow: 0 0 20px rgba(0, 237, 100, 0.3);
+    }
+
+    .shard-card.scatter-pulse {
+      border-color: var(--accent-amber);
+      box-shadow: 0 0 20px rgba(255, 192, 16, 0.3);
+    }
+
+    .shard-card.hotspot-warn {
+      border-color: var(--accent-red);
+      box-shadow: 0 0 20px rgba(255, 77, 77, 0.35);
+    }
+
+    .shard-card.offline {
+      opacity: 0.55;
+      border-color: var(--accent-red);
+      border-style: dashed;
+      background-color: #16181D;
+    }
+
+    .rs-mini {
+      display: flex;
+      gap: 6px;
+      margin: 8px 0 12px 0;
+      font-size: 0.72rem;
+      font-family: 'Source Code Pro', monospace;
+      align-items: center;
+    }
+
+    .rs-node {
+      padding: 2px 6px;
+      border-radius: 4px;
+      background-color: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+    }
+
+    .rs-node.primary {
+      border-color: var(--mongo-green);
+      color: var(--mongo-green);
+      font-weight: 600;
+    }
+
+    .rs-node.down {
+      border-color: var(--accent-red);
+      color: var(--accent-red);
+    }
+
+    .chunks-container {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background-color: var(--bg-dark);
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+    }
+
+    .chunks-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .chunk-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: #10384B;
+      border: 1px solid #1E546E;
+      padding: 5px 8px;
+      border-radius: 4px;
+      font-family: 'Source Code Pro', monospace;
+      font-size: 0.73rem;
+      transition: all 0.3s;
+    }
+
+    .chunk-bar.highlight {
+      background-color: rgba(0, 237, 100, 0.22);
+      border-color: var(--mongo-green);
+      color: #fff;
+    }
+
+    .chunk-bar.hotspot {
+      background-color: rgba(255, 77, 77, 0.25);
+      border-color: var(--accent-red);
+    }
+
+    /* Tabla Comparativa */
+    .comparison-view {
+      display: none;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 20px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    th {
+      color: var(--mongo-green);
+      font-weight: 600;
+      background-color: var(--bg-dark);
+    }
+
+    /* Bitácora */
+    .log-panel {
+      background-color: #00151F;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 14px;
+      font-family: 'Source Code Pro', monospace;
+      font-size: 0.79rem;
+      max-height: 185px;
+      overflow-y: auto;
+    }
+
+    .log-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      color: var(--text-muted);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .log-entry {
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(28, 69, 88, 0.4);
+      line-height: 1.4;
+    }
+
+    .log-time { color: var(--text-muted); }
+    .log-ok { color: var(--mongo-green); }
+    .log-warn { color: var(--accent-amber); }
+    .log-err { color: var(--accent-red); }
+    .log-info { color: var(--accent-blue); }
+
+    footer {
+      background-color: #00151F;
+      border-top: 1px solid var(--border-color);
+      padding: 10px 24px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header con Logo Corporativo Oficial MongoDB -->
+  <header>
+    <div class="brand">
+      <svg xmlns="http://w3.org" viewBox="0 0 1102 278" fill="none">
+        <path d="M82.3229 28.6444C71.5367 15.8469 62.2485 2.84945 60.351 0.149971C60.1512 -0.0499903 59.8515 -0.0499903 59.6518 0.149971C57.7542 2.84945 48.4661 15.8469 37.6798 28.6444C-54.9019 146.721 52.2613 226.406 52.2613 226.406L53.1601 227.006C53.959 239.303 55.9565 257 55.9565 257H59.9514H63.9463C63.9463 257 65.9438 239.403 66.7428 227.006L67.6416 226.306C67.7414 226.406 174.905 146.721 82.3229 28.6444ZM59.9514 224.606C59.9514 224.606 55.1576 220.507 53.8592 218.408V218.207L59.6518 89.6326C59.6518 89.2326 60.2511 89.2326 60.2511 89.6326L66.0436 218.207V218.408C64.7453 220.507 59.9514 224.606 59.9514 224.606Z" fill="#00ED64"/>
+        <path d="M260.501 198.369L215.845 89.3012L215.745 89H181.001V96.3314H186.608C188.31 96.3314 189.912 97.0344 191.114 98.2396C192.315 99.4447 192.916 101.052 192.916 102.759L191.915 212.53C191.915 215.944 189.112 218.756 185.707 218.857L180 218.957V226.188H213.843V218.957L210.338 218.857C206.934 218.756 204.13 215.944 204.13 212.53V109.086L252.792 226.188C253.492 227.895 255.094 229 256.897 229C258.699 229 260.301 227.895 261.002 226.188L308.562 111.697L309.263 212.53C309.263 216.045 306.459 218.857 302.955 218.957H299.35V226.188H339V218.957H333.593C330.189 218.957 327.385 216.045 327.285 212.63L326.985 102.859C326.985 99.3443 329.788 96.5322 333.193 96.4318L339 96.3314V89H305.157L260.501 198.369Z" fill="#FFFFFF"/>
+        <path d="M571.869 217.046C570.764 215.94 570.162 214.431 570.162 212.62V158.696C570.162 148.435 567.151 140.386 561.127 134.652C555.205 128.917 546.973 126 536.734 126C522.378 126 511.035 131.835 503.104 143.304C503.004 143.505 502.703 143.606 502.402 143.606C502.1 143.606 501.9 143.404 501.9 143.103L498.185 128.716H491.961L476 137.871V142.901H480.116C482.023 142.901 483.629 143.404 484.734 144.411C485.838 145.417 486.44 146.926 486.44 149.038V212.519C486.44 214.33 485.838 215.839 484.734 216.946C483.629 218.052 482.124 218.656 480.317 218.656H476.301V226H513.042V218.656H509.027C507.22 218.656 505.714 218.052 504.61 216.946C503.506 215.839 502.903 214.33 502.903 212.519V170.467C502.903 165.135 504.108 159.803 506.317 154.571C508.625 149.441 512.038 145.115 516.556 141.795C521.073 138.475 526.494 136.865 532.718 136.865C539.745 136.865 545.066 139.078 548.378 143.505C551.691 147.932 553.398 153.666 553.398 160.507V212.419C553.398 214.229 552.795 215.738 551.691 216.845C550.587 217.952 549.081 218.555 547.274 218.555H543.259V225.899H580V218.555H575.985C574.479 218.757 573.073 218.153 571.869 217.046Z" fill="#FFFFFF"/>
+        <path d="M907.546 97.2119C897.39 91.804 886.039 89 873.792 89H826V96.3106H830.68C832.472 96.3106 834.065 97.0117 835.658 98.614C837.152 100.116 837.948 101.819 837.948 103.621V211.379C837.948 213.181 837.152 214.884 835.658 216.386C834.165 217.888 832.472 218.689 830.68 218.689H826V226H873.792C886.039 226 897.39 223.196 907.546 217.788C917.701 212.38 925.966 204.368 931.94 194.154C937.914 183.939 941 171.621 941 157.6C941 143.58 937.914 131.362 931.94 121.047C925.866 110.632 917.701 102.72 907.546 97.2119ZM921.784 157.4C921.784 170.219 919.494 181.034 915.013 189.747C910.533 198.46 904.558 204.969 897.19 209.176C889.823 213.382 881.658 215.485 872.896 215.485H863.238C861.446 215.485 859.853 214.784 858.26 213.181C856.766 211.679 855.97 209.977 855.97 208.174V106.526C855.97 104.723 856.667 103.121 858.26 101.518C859.753 100.016 861.446 99.2149 863.238 99.2149H872.896C881.658 99.2149 889.823 101.318 897.19 105.524C904.558 109.73 910.533 116.24 915.013 124.952C919.494 133.765 921.784 144.681 921.784 157.4Z" fill="#FFFFFF"/>
+        <path d="M1053.97 164.711C1049.55 159.603 1041.02 155.297 1030.99 152.993C1044.84 146.083 1051.96 136.369 1051.96 123.851C1051.96 117.041 1050.16 110.932 1046.54 105.724C1042.93 100.517 1037.81 96.3106 1031.29 93.4063C1024.76 90.5021 1017.13 89 1008.5 89H954.402V96.3106H958.718C960.524 96.3106 962.13 97.0117 963.736 98.614C965.242 100.116 966.045 101.819 966.045 103.621V211.379C966.045 213.181 965.242 214.884 963.736 216.386C962.231 217.888 960.524 218.689 958.718 218.689H954V226H1012.72C1021.65 226 1029.98 224.498 1037.51 221.493C1045.04 218.489 1051.06 214.083 1055.38 208.274C1059.79 202.466 1062 195.355 1062 187.143C1061.9 178.33 1059.29 170.819 1053.97 164.711ZM986.621 213.281C985.115 211.779 984.312 210.077 984.312 208.274V159.903H1012.22C1022.05 159.903 1029.58 162.407 1034.8 167.414C1040.02 172.422 1042.63 178.931 1042.63 186.943C1042.63 191.75 1041.42 196.457 1039.22 200.763C1036.91 205.17 1033.49 208.675 1028.88 211.379C1024.36 214.083 1018.74 215.485 1012.22 215.485H991.639C989.833 215.485 988.227 214.784 986.621 213.281ZM984.413 149.588V106.626C984.413 104.823 985.115 103.221 986.721 101.618C988.227 100.116 989.933 99.315 991.74 99.315H1004.99C1014.52 99.315 1021.55 101.719 1025.97 106.325C1030.38 111.032 1032.59 117.041 1032.59 124.452C1032.59 132.063 1030.48 138.172 1026.37 142.778C1022.25 147.285 1016.03 149.588 1007.8 149.588H984.413Z" fill="#FFFFFF"/>
+        <path d="M431.999 132.388C424.329 128.196 415.763 126 406.5 126C397.237 126 388.571 128.096 381.001 132.388C373.331 136.579 367.255 142.667 362.773 150.352C358.291 158.037 356 167.02 356 177C356 186.98 358.291 195.963 362.773 203.648C367.255 211.333 373.331 217.421 381.001 221.613C388.671 225.804 397.237 228 406.5 228C415.763 228 424.429 225.904 431.999 221.613C439.669 217.421 445.745 211.333 450.227 203.648C454.709 195.963 457 186.98 457 177C457 167.02 454.709 158.037 450.227 150.352C445.745 142.667 439.669 136.579 431.999 132.388ZM439.37 177C439.37 189.276 436.382 199.256 430.405 206.442C424.529 213.628 416.461 217.321 406.5 217.321C396.54 217.321 388.471 213.628 382.595 206.442C376.618 199.256 373.63 189.276 373.63 177C373.63 164.724 376.618 154.744 382.595 147.558C388.471 140.372 396.54 136.679 406.5 136.679C416.461 136.679 424.529 140.372 430.405 147.558C436.382 154.744 439.37 164.724 439.37 177Z" fill="#FFFFFF"/>
+        <path d="M784.999 132.388C777.329 128.196 768.763 126 759.5 126C750.237 126 741.571 128.096 734.001 132.388C726.331 136.579 720.255 142.667 715.773 150.352C711.291 158.037 709 167.02 709 177C709 186.98 711.291 195.963 715.773 203.648C720.255 211.333 726.331 217.421 734.001 221.613C741.671 225.804 750.237 228 759.5 228C768.763 228 777.429 225.904 784.999 221.613C792.669 217.421 798.745 211.333 803.227 203.648C807.709 195.963 810 186.98 810 177C810 167.02 807.709 158.037 803.227 150.352C798.745 142.667 792.569 136.579 784.999 132.388ZM792.37 177C792.37 189.276 789.381 199.256 783.405 206.442C777.528 213.628 769.46 217.321 759.5 217.321C749.539 217.321 741.471 213.628 735.595 206.442C729.618 199.256 726.63 189.276 726.63 177C726.63 164.624 729.618 154.744 735.595 147.558C741.471 140.372 749.539 136.679 759.5 136.679C769.46 136.679 777.528 140.372 783.405 147.558C789.282 154.744 792.37 164.724 792.37 177Z" fill="#FFFFFF"/>
+        <path d="M642.64 126C634.614 126 627.292 127.704 620.671 131.113C614.05 134.522 608.834 139.135 605.122 145.05C601.411 150.865 599.505 157.383 599.505 164.301C599.505 170.517 600.909 176.232 603.818 181.346C606.627 186.259 610.439 190.369 615.254 193.778L600.909 213.23C599.103 215.636 598.903 218.844 600.207 221.451C601.611 224.158 604.219 225.763 607.229 225.763H611.342C607.329 228.47 604.119 231.678 601.912 235.488C599.304 239.799 598 244.311 598 248.923C598 257.546 601.812 264.665 609.335 269.979C616.759 275.293 627.191 278 640.332 278C649.461 278 658.188 276.496 666.113 273.588C674.138 270.681 680.658 266.369 685.473 260.755C690.389 255.14 692.897 248.322 692.897 240.501C692.897 232.28 689.887 226.464 682.865 220.85C676.847 216.137 667.417 213.631 655.68 213.631H615.555C615.455 213.631 615.354 213.53 615.354 213.53C615.354 213.53 615.254 213.33 615.354 213.23L625.787 199.193C628.596 200.496 631.204 201.298 633.511 201.799C635.918 202.301 638.627 202.501 641.636 202.501C650.063 202.501 657.687 200.797 664.307 197.388C670.928 193.979 676.245 189.367 680.057 183.451C683.868 177.636 685.774 171.119 685.774 164.201C685.774 156.781 682.163 143.245 672.332 136.327C672.332 136.227 672.433 136.227 672.433 136.227L694 138.633V128.707H659.492C654.075 127.003 648.458 126 642.64 126ZM654.677 188.765C650.865 190.77 646.752 191.873 642.64 191.873C635.919 191.873 630 189.467 624.984 184.755C619.969 180.042 617.461 173.124 617.461 164.301C617.461 155.478 619.969 148.559 624.984 143.847C630 139.135 635.919 136.728 642.64 136.728C646.853 136.728 650.865 137.731 654.677 139.836C658.489 141.842 661.599 144.95 664.107 149.061C666.514 153.172 667.818 158.285 667.818 164.301C667.818 170.417 666.614 175.53 664.107 179.541C661.699 183.652 658.489 186.76 654.677 188.765ZM627.492 225.662H654.677C662.201 225.662 667.016 227.166 670.226 230.375C673.436 233.583 675.041 237.894 675.041 242.908C675.041 250.227 672.132 256.243 666.314 260.755C660.495 265.267 652.671 267.573 643.041 267.573C634.614 267.573 627.592 265.668 622.476 262.058C617.36 258.449 614.752 252.934 614.752 245.916C614.752 241.504 615.956 237.393 618.364 233.784C620.771 230.174 623.68 227.567 627.492 225.662Z" fill="#FFFFFF"/>
+      </svg>
+      <div class="brand-divider"></div>
+      <h1 id="uiHeaderTitle">Estrategia de Sharding & Escalamiento Horizontal</h1>
+    </div>
+
+    <div class="header-right">
+      <div class="lang-switcher">
+        <button class="lang-btn" onclick="setLang('en', this)">EN</button>
+        <button class="lang-btn" onclick="setLang('pt', this)">PT</button>
+        <button class="lang-btn active" onclick="setLang('es', this)">ES</button>
+      </div>
+      <span class="badge-arch">Solution Architecture</span>
+    </div>
+  </header>
+
+  <!-- Pestañas de Estrategias -->
+  <nav class="tabs">
+    <button id="tabHashed" class="tab-btn active" onclick="setScenario('hashed', this)">Hashed Sharding (Distribución Uniforme)</button>
+    <button id="tabRanged" class="tab-btn" onclick="setScenario('ranged', this)">Ranged Sharding (Riesgo de Hotspot)</button>
+    <button id="tabZone" class="tab-btn" onclick="setScenario('zone', this)">Zone Sharding (Soberanía / GDPR)</button>
+    <button id="tabCompare" class="tab-btn" onclick="setScenario('compare', this)">Comparativa para Decidir</button>
+  </nav>
+
+  <!-- Cuerpo Principal -->
+  <div class="main-container">
+    <!-- Controles Laterales -->
+    <aside>
+      <div class="control-group">
+        <label id="lblShardKey" class="control-label">Shard Key Activa</label>
+        <select id="shardKeySelect" onchange="onConfigChange()">
+          <option value="hashed_user">{ userId: "hashed" }</option>
+          <option value="ranged_ts">{ createdAt: 1 } (Monotónica)</option>
+          <option value="zone_country">{ country: 1, userId: 1 }</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label id="lblSimOps" class="control-label">Simular Operaciones</label>
+        <button id="btnWrite" class="action-btn btn-primary" onclick="simulateWrite()">+ Insertar Lote de Documentos</button>
+        <div class="btn-grid">
+          <button id="btnTargeted" class="action-btn btn-secondary" onclick="simulateQuery(true)">Query Targeted</button>
+          <button id="btnScatter" class="action-btn btn-secondary" onclick="simulateQuery(false)">Scatter-Gather</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label id="lblChaos" class="control-label">Simulación de Fallas (Chaos)</label>
+        <button id="btnFailShard" class="action-btn btn-danger" onclick="toggleShardFailure()">💥 Caída de Shard 02 (Offline)</button>
+        <button id="btnFailConfig" class="action-btn btn-danger" onclick="toggleConfigFailure()">⚠️ Degradar Config Servers</button>
+      </div>
+
+      <div class="control-group">
+        <label id="lblChunks" class="control-label">Gestión de Chunks (Balancer)</label>
+        <button id="btnBalancer" class="action-btn btn-secondary" onclick="runBalancer()">⚖️ Ejecutar Balancer Manual</button>
+        <button id="btnReset" class="action-btn btn-secondary" onclick="resetCluster()">↺ Reiniciar Clúster</button>
+      </div>
+
+      <div class="legend">
+        <div id="lblLegend" class="control-label" style="margin-bottom:2px;">Guía Visual</div>
+        <div class="legend-item"><span class="dot" style="background:var(--mongo-green)"></span> <span id="legOk">Ruta óptima / Targeted (1 Shard)</span></div>
+        <div class="legend-item"><span class="dot" style="background:var(--accent-amber)"></span> <span id="legWarn">Scatter-Gather (Todos los Shards)</span></div>
+        <div class="legend-item"><span class="dot" style="background:var(--accent-red)"></span> <span id="legErr">Hotspot / Nodo No Disponible</span></div>
+        <div class="legend-item"><span class="dot" style="background:var(--accent-blue)"></span> <span id="legZone">Zone Tag (Aislamiento geográfico)</span></div>
+      </div>
+    </aside>
+
+    <!-- Lienzo Visual -->
+    <main class="canvas-area">
+      <div class="scenario-banner">
+        <div>
+          <h2 id="bannerTitle">Hashed Sharding: Distribución Uniforme de Escrituras</h2>
+          <p id="bannerDesc">Calcula un hash MD5 de la Shard Key para dispersar escrituras aleatoriamente y evitar cuellos de botella.</p>
+        </div>
+        <div class="metrics-pill">
+          <div class="metric-box">Shards Hit: <span id="metricShards">0 / 3</span></div>
+          <div class="metric-box"><span id="lblLatency" style="color:var(--text-muted);font-weight:400;">Latencia Est.:</span> <span id="metricLatency">-- ms</span></div>
+        </div>
+      </div>
+
+      <!-- Diagrama Interactivo -->
+      <div id="diagramView" class="arch-diagram">
+        <!-- Capa 1: Routers & Config Servers -->
+        <div class="layer">
+          <span id="layerRoutingTitle" class="layer-title">Capa de Enrutamiento y Metadatos</span>
+          <div class="nodes-row">
+            <div id="mongosNode" class="node-card">
+              <div class="node-header">
+                <span class="node-title">🔀 mongos Router</span>
+                <span class="node-tag">Stateless</span>
+              </div>
+              <div id="mongosDesc" style="font-size:0.78rem; color:var(--text-muted);">
+                Caché de rutas activa · Enruta según Shard Key
+              </div>
+            </div>
+
+            <div id="configNode" class="node-card">
+              <div class="node-header">
+                <span class="node-title">🗂️ Config Servers (CSRS)</span>
+                <span id="configStatusTag" class="node-tag">3 Nodos RS · OK</span>
+              </div>
+              <div id="configDesc" style="font-size:0.78rem; color:var(--text-muted);">
+                Mapa autoritativo de Chunks y Zonas
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Capa 2: Shards -->
+        <div class="layer" style="width:100%;">
+          <span id="layerShardsTitle" class="layer-title">Capa de Almacenamiento (Shards = Replica Sets Independientes · Clic para alternar estado)</span>
+          <div id="shardsGrid" class="shards-grid"></div>
+        </div>
+      </div>
+
+      <!-- Vista Comparativa -->
+      <div id="compareView" class="comparison-view">
+        <table>
+          <thead>
+            <tr>
+              <th id="thStrat">Estrategia</th>
+              <th id="thWrite">Distribución de Escritura</th>
+              <th id="thRange">Consultas de Rango</th>
+              <th id="thGdpr">Cumplimiento Legal (GDPR)</th>
+              <th id="thWhen">Cuándo elegirla</th>
+            </tr>
+          </thead>
+          <tbody id="compareBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Bitácora en Vivo -->
+      <div>
+        <div class="log-header">
+          <span id="lblLogTitle">📋 Bitácora de Operaciones, Enrutamiento y Fallas</span>
+          <button id="btnClearLog" onclick="clearLogs()" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:0.78rem;">Limpiar</button>
+        </div>
+        <div id="logBox" class="log-panel"></div>
+      </div>
+    </main>
+  </div>
+
+  <footer>
+    <span>MongoDB · Solution Architecture · Sharding & Chaos Engineering Simulator</span>
+    <span id="footerTip">Tip: Haz clic sobre cualquier Shard para simular una caída o pérdida de quórum.</span>
+  </footer>
+
+  <script>
+    let currentLang = 'es';
+    let currentScenario = 'hashed';
+    let shards = [];
+    let configDegraded = false;
+
+    const i18n = {
+      es: {
+        headerTitle: "Estrategia de Sharding & Escalamiento Horizontal",
+        tabHashed: "Hashed Sharding (Distribución Uniforme)",
+        tabRanged: "Ranged Sharding (Riesgo de Hotspot)",
+        tabZone: "Zone Sharding (Soberanía / GDPR)",
+        tabCompare: "Comparativa para Decidir",
+        lblShardKey: "Shard Key Activa",
+        lblSimOps: "Simular Operaciones",
+        btnWrite: "+ Insertar Lote de Documentos",
+        btnTargeted: "Query Targeted",
+        btnScatter: "Scatter-Gather",
+        lblChaos: "Simulación de Fallas (Chaos)",
+        btnFailShard: "💥 Alternar Caída Shard 02",
+        btnFailConfig: "⚠️ Degradar Config Servers",
+        lblChunks: "Gestión de Chunks (Balancer)",
+        btnBalancer: "⚖️ Ejecutar Balancer Manual",
+        btnReset: "↺ Reiniciar Clúster",
+        lblLegend: "Guía Visual",
+        legOk: "Ruta óptima / Targeted (1 Shard)",
+        legWarn: "Scatter-Gather (Todos los Shards)",
+        legErr: "Hotspot / Nodo No Disponible",
+        legZone: "Zone Tag (Aislamiento geográfico)",
+        lblLatency: "Latencia Est.:",
+        layerRouting: "Capa de Enrutamiento y Metadatos",
+        mongosDesc: "Caché de rutas activa · Enruta según Shard Key",
+        configOkTag: "3 Nodos RS · OK",
+        configErrTag: "SOLO LECTURA · SIN QUÓRUM",
+        configOkDesc: "Mapa autoritativo de Chunks y Zonas",
+        configErrDesc: "Caché en mongos activa · Balancer y Splits bloqueados",
+        layerShards: "Capa de Almacenamiento (Shards = Replica Sets · Clic en un Shard para simular falla)",
+        lblLogTitle: "📋 Bitácora de Operaciones, Enrutamiento y Fallas",
+        btnClearLog: "Limpiar",
+        footerTip: "Tip: Haz clic sobre cualquier Shard para simular una caída o pérdida de quórum.",
+        thStrat: "Estrategia",
+        thWrite: "Distribución de Escritura",
+        thRange: "Consultas de Rango",
+        thGdpr: "Cumplimiento Legal (GDPR)",
+        thWhen: "Cuándo elegirla",
+scenarios: {
+hashed: {
+title: "Hashed Sharding: Distribución Uniforme de Escrituras",
+desc: "Calcula un hash MD5 de la Shard Key para dispersar escrituras aleatoriamente y evitar cuellos de botella."
+},
+ranged: {
+title: "Ranged Sharding: Consultas de Rango vs. Hotspots",
+desc: "Ordena los documentos por rangos contiguos. Si la llave crece con el tiempo (timestamp), todas las escrituras golpean el último Shard."
+},
+zone: {
+title: "Zone Sharding: Soberanía de Datos y Baja Latencia Local",
+desc: "Asocia rangos de la Shard Key con etiquetas físicas de región (EU, US, LATAM) para cumplir normativas como GDPR."
+},
+compare: {
+title: "Matriz de Decisión de Arquitectura Sharding",
+desc: "Compara el impacto de cada estrategia en latencia, enrutamiento y cumplimiento normativo."
+}
+},
+compareRows: [
+["Hashed Sharding", "✅ Uniforme (Sin hotspots)", "⚠️ Scatter-Gather", "❌ No garantiza región", "Ingesta masiva IoT, eventos, logs o IDs secuenciales."],
+["Ranged Sharding", "❌ Riesgo de Hotspot si es monotónica", "✅ Targeted (Muy rápida)", "❌ No garantiza región", "Búsquedas frecuentes por rangos de valores bien distribuidos."],
+["Zone Sharding", "⚖️ Controlada por etiqueta", "✅ Targeted por zona", "✅ Aislamiento físico total", "Aplicaciones globales con soberanía de datos (UE / US / LATAM)."]
+]
+},
+en: {
+headerTitle: "Sharding Strategy & Horizontal Scaling",
+tabHashed: "Hashed Sharding (Even Distribution)",
+tabRanged: "Ranged Sharding (Hotspot Risk)",
+tabZone: "Zone Sharding (Data Sovereignty / GDPR)",
+tabCompare: "Decision Matrix",
+lblShardKey: "Active Shard Key",
+lblSimOps: "Simulate Operations",
+btnWrite: "+ Insert Document Batch",
+btnTargeted: "Targeted Query",
+btnScatter: "Scatter-Gather",
+lblChaos: "Chaos Engineering (Failures)",
+btnFailShard: "💥 Toggle Shard 02 Outage",
+btnFailConfig: "⚠️ Degrade Config Servers",
+lblChunks: "Chunk Management (Balancer)",
+btnBalancer: "⚖️ Run Manual Balancer",
+btnReset: "↺ Reset Cluster",
+lblLegend: "Visual Guide",
+legOk: "Optimal / Targeted Route (1 Shard)",
+legWarn: "Scatter-Gather (All Shards)",
+legErr: "Hotspot / Node Unavailable",
+legZone: "Zone Tag (Geographic isolation)",
+lblLatency: "Est. Latency:",
+layerRouting: "Routing & Metadata Layer",
+mongosDesc: "Active route cache · Routes via Shard Key",
+configOkTag: "3-Node RS · OK",
+configErrTag: "READ-ONLY · NO QUORUM",
+configOkDesc: "Authoritative map of Chunks & Zones",
+configErrDesc: "mongos cache active · Balancer & Chunk splits frozen",
+layerShards: "Storage Layer (Shards = Independent Replica Sets · Click any Shard to toggle outage)",
+lblLogTitle: "📋 Operations, Routing & Chaos Log",
+btnClearLog: "Clear",
+footerTip: "Tip: Click any Shard card to simulate an outage or quorum loss.",
+thStrat: "Strategy",
+thWrite: "Write Distribution",
+thRange: "Range Queries",
+thGdpr: "Compliance (GDPR)",
+thWhen: "When to choose",
+scenarios: {
+hashed: {
+title: "Hashed Sharding: Even Write Distribution",
+desc: "Computes an MD5 hash of the Shard Key to randomly disperse writes across all shards and avoid write bottlenecks."
+},
+ranged: {
+title: "Ranged Sharding: Range Queries vs. Hotspots",
+desc: "Partitions documents into contiguous ranges. Monotonically increasing keys (timestamps) funnel all writes to the last Shard."
+},
+zone: {
+title: "Zone Sharding: Data Sovereignty & Local Low Latency",
+desc: "Binds Shard Key ranges to physical region tags (EU, US, LATAM) to enforce data residency laws like GDPR."
+},
+compare: {
+title: "Sharding Architecture Decision Matrix",
+desc: "Compare the trade-offs of each strategy across write throughput, query routing, and regulatory compliance."
+}
+},
+compareRows: [
+["Hashed Sharding", "✅ Even (No hotspots)", "⚠️ Scatter-Gather", "❌ No region pin", "High-throughput IoT ingestion, event logs, or sequential IDs."],
+["Ranged Sharding", "❌ Hotspot risk if monotonic", "✅ Targeted (Fast)", "❌ No region pin", "Frequent range-based queries on well-distributed keys."],
+["Zone Sharding", "⚖️ Tag-controlled", "✅ Targeted per zone", "✅ Strict physical pin", "Global apps requiring data residency (EU / US / LATAM)."]
+]
+},
+pt: {
+headerTitle: "Estratégia de Sharding & Escala Horizontal",
+tabHashed: "Hashed Sharding (Distribuição Uniforme)",
+tabRanged: "Ranged Sharding (Risco de Hotspot)",
+tabZone: "Zone Sharding (Soberania / LGPD & GDPR)",
+tabCompare: "Comparativo para Decidir",
+lblShardKey: "Shard Key Ativa",
+lblSimOps: "Simular Operações",
+btnWrite: "+ Inserir Lote de Documentos",
+btnTargeted: "Query Targeted",
+btnScatter: "Scatter-Gather",
+lblChaos: "Simulação de Falhas (Chaos)",
+btnFailShard: "💥 Alternar Queda Shard 02",
+btnFailConfig: "⚠️ Degradar Config Servers",
+lblChunks: "Gestão de Chunks (Balancer)",
+btnBalancer: "⚖️ Executar Balancer Manual",
+btnReset: "↺ Reiniciar Cluster",
+lblLegend: "Guia Visual",
+legOk: "Rota ótima / Targeted (1 Shard)",
+legWarn: "Scatter-Gather (Todos os Shards)",
+legErr: "Hotspot / Nó Indisponível",
+legZone: "Zone Tag (Isolamento geográfico)",
+lblLatency: "Latência Est.:",
+layerRouting: "Camada de Roteamento e Metadados",
+mongosDesc: "Cache de rotas ativo · Roteia pela Shard Key",
+configOkTag: "3 Nós RS · OK",
+configErrTag: "SOMENTE LEITURA · SEM QUÓRUM",
+configOkDesc: "Mapa autoritativo de Chunks e Zonas",
+configErrDesc: "Cache no mongos ativo · Balancer e Splits bloqueados",
+layerShards: "Camada de Armazenamento (Shards = Replica Sets · Clique em um Shard para simular falha)",
+lblLogTitle: "📋 Log de Operações, Roteamento e Falhas",
+btnClearLog: "Limpar",
+footerTip: "Dica: Clique em qualquer Shard para simular uma queda ou perda de quórum.",
+thStrat: "Estratégia",
+thWrite: "Distribuição de Escrita",
+thRange: "Consultas de Intervalo",
+thGdpr: "Conformidade (LGPD/GDPR)",
+thWhen: "Quando escolher",
+scenarios: {
+hashed: {
+title: "Hashed Sharding: Distribuição Uniforme de Escritas",
+desc: "Calcula um hash MD5 da Shard Key para dispersar escritas aleatoriamente e evitar gargalos."
+},
+ranged: {
+title: "Ranged Sharding: Consultas de Intervalo vs. Hotspots",
+desc: "Ordena documentos em intervalos contíguos. Chaves monotônicas (timestamp) concentram todas as escritas no último Shard."
+},
+zone: {
+title: "Zone Sharding: Soberania de Dados e Baixa Latência Local",
+desc: "Associa intervalos da Shard Key a tags físicas de região (EU, US, LATAM) para cumprir leis como LGPD/GDPR."
+},
+compare: {
+title: "Matriz de Decisão de Arquitetura Sharding",
+desc: "Compare o impacto de cada estratégia em latência, roteamento e conformidade regulatória."
+}
+},
+compareRows: [
+["Hashed Sharding", "✅ Uniforme (Sem hotspots)", "⚠️ Scatter-Gather", "❌ Não garante região", "Ingestão massiva IoT, eventos, logs ou IDs sequenciais."],
+["Ranged Sharding", "❌ Risco de Hotspot se monotônica", "✅ Targeted (Muito rápida)", "❌ Não garante região", "Buscas frequentes por intervalos de valores bem distribuídos."],
+["Zone Sharding", "⚖️ Controlada por tag", "✅ Targeted por zona", "✅ Isolamento físico total", "Aplicações globais com soberania de dados (UE / US / LATAM)."]
+]
+}
+};
+const scenariosKeys = {
+hashed: "hashed_user",
+ranged: "ranged_ts",
+zone: "zone_country",
+compare: "hashed_user"
+};
+function setLang(lang, btn) {
+currentLang = lang;
+document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+if (btn) btn.classList.add('active');
+applyTranslations();
+renderShards();
+addLog(lang === 'es' ? 'Idioma cambiado a Español.' : lang === 'en' ? 'Language switched to English.' : 'Idioma alterado para Português.', 'info');
+}
+function applyTranslations() {
+const t = i18n[currentLang];
+document.getElementById('uiHeaderTitle').innerText = t.headerTitle;
+document.getElementById('tabHashed').innerText = t.tabHashed;
+document.getElementById('tabRanged').innerText = t.tabRanged;
+document.getElementById('tabZone').innerText = t.tabZone;
+document.getElementById('tabCompare').innerText = t.tabCompare;
+document.getElementById('lblShardKey').innerText = t.lblShardKey;
+document.getElementById('lblSimOps').innerText = t.lblSimOps;
+document.getElementById('btnWrite').innerText = t.btnWrite;
+document.getElementById('btnTargeted').innerText = t.btnTargeted;
+document.getElementById('btnScatter').innerText = t.btnScatter;
+document.getElementById('lblChaos').innerText = t.lblChaos;
+document.getElementById('btnFailShard').innerText = t.btnFailShard;
+document.getElementById('btnFailConfig').innerText = t.btnFailConfig;
+document.getElementById('lblChunks').innerText = t.lblChunks;
+document.getElementById('btnBalancer').innerText = t.btnBalancer;
+document.getElementById('btnReset').innerText = t.btnReset;
+document.getElementById('lblLegend').innerText = t.lblLegend;
+document.getElementById('legOk').innerText = t.legOk;
+document.getElementById('legWarn').innerText = t.legWarn;
+document.getElementById('legErr').innerText = t.legErr;
+document.getElementById('legZone').innerText = t.legZone;
+document.getElementById('lblLatency').innerText = t.lblLatency;
+document.getElementById('layerRoutingTitle').innerText = t.layerRouting;
+document.getElementById('mongosDesc').innerText = t.mongosDesc;
+document.getElementById('layerShardsTitle').innerText = t.layerShards;
+document.getElementById('lblLogTitle').innerText = t.lblLogTitle;
+document.getElementById('btnClearLog').innerText = t.btnClearLog;
+document.getElementById('footerTip').innerText = t.footerTip;
+document.getElementById('thStrat').innerText = t.thStrat;
+document.getElementById('thWrite').innerText = t.thWrite;
+document.getElementById('thRange').innerText = t.thRange;
+document.getElementById('thGdpr').innerText = t.thGdpr;
+document.getElementById('thWhen').innerText = t.thWhen;
+const sc = t.scenarios[currentScenario];
+document.getElementById('bannerTitle').innerText = sc.title;
+document.getElementById('bannerDesc').innerText = sc.desc;
+updateConfigVisual();
+renderCompareTable();
+}
+function renderCompareTable() {
+const tbody = document.getElementById('compareBody');
+tbody.innerHTML = i18n[currentLang].compareRows.map(row => `
+${row.map(cell => <td>${cell}</td>).join('')}
+`).join('');
+}
+function initShards() {
+configDegraded = false;
+updateConfigVisual();
+document.getElementById('btnFailShard').classList.remove('fault-active');
+document.getElementById('btnFailConfig').classList.remove('fault-active');
+if (currentScenario === 'hashed') {
+shards = [
+{ id: 0, name: "Shard 01", region: "us-east-1", zone: null, online: true, docs: 120, chunks: ["[MinKey -> -3074457]", "[-3074457 -> -1024819]"] },
+{ id: 1, name: "Shard 02", region: "us-east-1", zone: null, online: true, docs: 118, chunks: ["[-1024819 -> +2049638]", "[+2049638 -> +4099276]"] },
+{ id: 2, name: "Shard 03", region: "us-east-1", zone: null, online: true, docs: 122, chunks: ["[+4099276 -> +7173733]", "[+7173733 -> MaxKey]"] }
+];
+} else if (currentScenario === 'ranged') {
+shards = [
+{ id: 0, name: "Shard 01", region: "us-east-1", zone: null, online: true, docs: 100, chunks: ["[2023-01 -> 2024-06]"] },
+{ id: 1, name: "Shard 02", region: "us-east-1", zone: null, online: true, docs: 110, chunks: ["[2024-06 -> 2025-12]"] },
+{ id: 2, name: "Shard 03", region: "us-east-1", zone: null, online: true, docs: 180, chunks: ["[2026-01 -> MaxKey (Actual)]"] }
+];
+} else if (currentScenario === 'zone') {
+shards = [
+{ id: 0, name: "Shard EU", region: "eu-central-1", zone: "ZONE: EU (Frankfurt)", online: true, docs: 140, chunks: ["[country: 'DE'..'FR']"] },
+{ id: 1, name: "Shard US", region: "us-east-1", zone: "ZONE: US (N. Virginia)", online: true, docs: 160, chunks: ["[country: 'CA'..'US']"] },
+{ id: 2, name: "Shard LATAM", region: "sa-east-1", zone: "ZONE: LATAM (São Paulo)", online: true, docs: 130, chunks: ["[country: 'AR'..'MX']"] }
+];
+}
+renderShards();
+}
+function renderShards(activeIds = [], mode = 'ok') {
+const grid = document.getElementById('shardsGrid');
+grid.innerHTML = '';
+shards.forEach(s => {
+const isHit = activeIds.includes(s.id) && s.online;
+let extraClass = s.online ? '' : 'offline';
+if (isHit) {
+if (mode === 'ok') extraClass += ' active-pulse';
+if (mode === 'scatter') extraClass += ' scatter-pulse';
+if (mode === 'hotspot') extraClass += ' hotspot-warn';
+}
+const chunksHtml = s.chunks.map((c, idx) => {
+const isLastHot = (currentScenario === 'ranged' && s.id === 2 && idx === s.chunks.length - 1);
+return `<div class="chunk-bar isHit ? 'highlight' : '' {isLastHot && isHit ? 'hotspot' : ''}">Chunk ${idx + 1}
+${c}
+  `;
+}).join('');const statusBadge = !s.online
+? <span class="node-tag tag-err">OFFLINE</span>
+: (s.zone ? <span class="zone-badge">\${s.zone}</span> : <span class="node-tag">\${s.region}</span>);
+grid.innerHTML += `
+🗄️ ${s.name}
+${statusBadge}
+${s.online ? 'P' : 'X'}
+${s.online ? 'S1' : 'X'}
+${s.online ? 'S2' : 'X'}
+${s.docs}k docs
+Shard Key Ranges
+~128 MB/chunk
+${chunksHtml}
+`;});
+}
+function toggleShardById(id) {
+if (currentScenario === 'compare') return;
+const s = shards[id];
+s.online = !s.online;
+if (id === 1) {
+document.getElementById('btnFailShard').classList.toggle('fault-active', !s.online);
+}
+renderShards();
+if (!s.online) {
+addLog(
+currentLang === 'es' ? FALLA INYECTADA: ${s.name} perdió quórum (OFFLINE). Los chunks en este Shard quedan inaccesibles. :
+currentLang === 'en' ? FAULT INJECTED: ${s.name} lost quorum (OFFLINE). Chunks on this shard are unreachable. :
+FALHA INJETADA: ${s.name} perdeu quórum (OFFLINE). Chunks neste Shard estão inacessíveis.,
+'err'
+);
+} else {
+addLog(
+currentLang === 'es' ? RECUPERACIÓN: ${s.name} restaurado y sincronizado con el clúster. :
+currentLang === 'en' ? RECOVERY: ${s.name} restored and synced with the cluster. :
+RECUPERAÇÃO: ${s.name} restaurado e sincronizado com o cluster.,
+'ok'
+);
+}
+}
+function toggleShardFailure() {
+toggleShardById(1);
+}
+function toggleConfigFailure() {
+configDegraded = !configDegraded;
+document.getElementById('btnFailConfig').classList.toggle('fault-active', configDegraded);
+updateConfigVisual();
+if (configDegraded) {
+addLog(
+currentLang === 'es' ? CONFIG SERVERS DEGRADADOS: Pérdida de quórum en CSRS. mongos sigue enrutando vía caché, pero el Balancer y las divisiones de chunks están congelados. :
+currentLang === 'en' ? CONFIG SERVERS DEGRADED: CSRS lost quorum. mongos keeps routing from cache, but Balancer and chunk splits are frozen. :
+CONFIG SERVERS DEGRADADOS: CSRS perdeu quórum. mongos continua roteando via cache, mas Balancer e splits estão congelados.,
+'warn'
+);
+} else {
+addLog(
+currentLang === 'es' ? CONFIG SERVERS RESTAURADOS: Quórum de 3 nodos activo. Metadatos y Balancer operativos. :
+currentLang === 'en' ? CONFIG SERVERS RESTORED: 3-node quorum active. Metadata writes & Balancer operational. :
+CONFIG SERVERS RESTAURADOS: Quórum de 3 nós ativo. Metadados e Balancer operacionais.,
+'ok'
+);
+}
+}
+function updateConfigVisual() {
+const t = i18n[currentLang];
+const node = document.getElementById('configNode');
+const tag = document.getElementById('configStatusTag');
+const desc = document.getElementById('configDesc');
+if (configDegraded) {
+node.classList.add('degraded');
+tag.className = 'node-tag tag-err';
+tag.innerText = t.configErrTag;
+desc.innerText = t.configErrDesc;
+} else {
+node.classList.remove('degraded');
+tag.className = 'node-tag';
+tag.innerText = t.configOkTag;
+desc.innerText = t.configOkDesc;
+}
+}
+function setScenario(scenario, btn) {
+currentScenario = scenario;
+document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+if (btn) btn.classList.add('active');
+const sc = i18n[currentLang].scenarios[scenario];
+document.getElementById('bannerTitle').innerText = sc.title;
+document.getElementById('bannerDesc').innerText = sc.desc;
+document.getElementById('shardKeySelect').value = scenariosKeys[scenario];
+if (scenario === 'compare') {
+document.getElementById('diagramView').style.display = 'none';
+document.getElementById('compareView').style.display = 'block';
+renderCompareTable();
+} else {
+document.getElementById('diagramView').style.display = 'flex';
+document.getElementById('compareView').style.display = 'none';
+initShards();
+}
+}
+function onConfigChange() {
+const val = document.getElementById('shardKeySelect').value;
+const map = { hashed_user: 'hashed', ranged_ts: 'ranged', zone_country: 'zone' };
+const target = map[val];
+const tabs = document.querySelectorAll('.tab-btn');
+const idx = target === 'hashed' ? 0 : target === 'ranged' ? 1 : 2;
+setScenario(target, tabs[idx]);
+}
+function pulseRouter() {
+const m = document.getElementById('mongosNode');
+m.classList.add('active-pulse');
+setTimeout(() => m.classList.remove('active-pulse'), 650);
+}
+function simulateWrite() {
+if (currentScenario === 'compare') return;
+pulseRouter();
+if (currentScenario === 'hashed') {
+const target = Math.floor(Math.random() * 3);
+const s = shards[target];
+if (!s.online) {
+renderShards([], 'ok');
+updateMetrics('ERROR (Shard Down)', 'timeout');
+addLog(WRITE FAILED: Hash asignado a ${s.name}, pero el Shard está OFFLINE (HostUnreachable)., 'err');
+return;
+}
+s.docs += 15;
+renderShards([target], 'ok');
+updateMetrics('1 / 3', '12 ms');
+addLog(INSERT (Hashed): Enrutado uniformemente a ${s.name}., 'ok');
+} else if (currentScenario === 'ranged') {
+const s = shards [2];
+if (!s.online) {
+renderShards([], 'ok');
+updateMetrics('ERROR (Hotspot Down)', 'timeout');
+addLog(WRITE FAILED: El rango actual pertenece a ${s.name} y está OFFLINE., 'err');
+return;
+}
+s.docs += 35;
+renderShards( [2], 'hotspot');
+updateMetrics('1 / 3 (Hotspot)', '48 ms');
+addLog(INSERT (Ranged): Llave monotónica -> 100% del tráfico golpea ${s.name}. ¡Hotspot!, 'err');
+} else if (currentScenario === 'zone') {
+const pickIdx = Math.floor(Math.random() * 3);
+const s = shards[pickIdx];
+if (!s.online) {
+renderShards([], 'ok');
+updateMetrics('ERROR (Zone Down)', 'timeout');
+addLog(WRITE FAILED: ${s.name} (${s.zone}) está OFFLINE. Por soberanía de datos no se redirige a otra región., 'err');
+return;
+}
+s.docs += 15;
+renderShards([pickIdx], 'ok');
+updateMetrics('1 / 3 (Local)', '14 ms');
+addLog(INSERT (Zone Sharding): Retenido localmente en ${s.name} (${s.zone})., 'ok');
+}
+}
+function simulateQuery(isTargeted) {
+if (currentScenario === 'compare') return;
+pulseRouter();
+if (isTargeted) {
+const target = currentScenario === 'ranged' ? 1 : Math.floor(Math.random() * 3);
+const s = shards[target];
+if (!s.online) {
+renderShards([], 'ok');
+updateMetrics('ERROR (1 Shard Down)', 'timeout');
+addLog(QUERY TARGETED FAILED: El documento reside en ${s.name} (OFFLINE). Los demás Shards siguen sanos (Fault Isolation)., 'err');
+return;
+}
+renderShards([target], 'ok');
+updateMetrics('1 / 3', '8 ms');
+addLog(QUERY TARGETED: Filtro incluye Shard Key -> mongos consulta solo ${s.name} (SINGLE_SHARD)., 'ok');
+} else {
+const onlineIds = shards.filter(s => s.online).map(s => s.id);
+if (onlineIds.length < 3) {
+renderShards(onlineIds, 'scatter');
+updateMetrics(${onlineIds.length} / 3 (Parcial), '55 ms');
+addLog(SCATTER-GATHER DEGRADADO: Broadcast a todos los Shards, pero ${3 - onlineIds.length} Shard está OFFLINE. Falla si no se usa allowPartialResults., 'err');
+return;
+}
+renderShards( [0, 1, 2], 'scatter');
+updateMetrics('3 / 3 (Broadcast)', '65 ms');
+addLog(SCATTER-GATHER: Filtro omite Shard Key -> mongos hace broadcast a los 3 Shards (SHARD_MERGE)., 'warn');
+}
+}
+function runBalancer() {
+if (currentScenario === 'compare') return;
+if (configDegraded) {
+addLog(BALANCER BLOQUEADO: Los Config Servers están en modo SOLO LECTURA (sin quórum). No se pueden migrar chunks., 'err');
+return;
+}
+if (shards.some(s => !s.online)) {
+addLog(BALANCER PAUSADO: Hay un Shard OFFLINE en el clúster. Las migraciones se detienen por seguridad., 'warn');
+return;
+}
+const cfg = document.getElementById('configNode');
+cfg.classList.add('active-pulse');
+setTimeout(() => cfg.classList.remove('active-pulse'), 850);
+if (currentScenario === 'ranged') {
+const total = shards.reduce((acc, s) => acc + s.docs, 0);
+const avg = Math.round(total / 3);
+shards.forEach(s => s.docs = avg);
+if (shards [1].chunks.length < 2) {
+shards [1].chunks.push("[2026-01 -> 2026-06 (Migrado)]");
+shards [2].chunks = ["[2026-06 -> MaxKey]"];
+}
+renderShards( [1, 2], 'ok');
+addLog(BALANCER: Chunk dividido y migrado de Shard 03 a Shard 02. Metadatos actualizados en CSRS., 'info');
+} else {
+addLog(BALANCER: Clúster equilibrado dentro del umbral óptimo de chunks., 'info');
+}
+}
+function resetCluster() {
+if (currentScenario === 'compare') return;
+initShards();
+updateMetrics('0 / 3', '-- ms');
+addLog('Clúster reiniciado a estado saludable.', 'info');
+}
+function updateMetrics(hit, lat) {
+document.getElementById('metricShards').innerText = hit;
+document.getElementById('metricLatency').innerText = lat;
+}
+function addLog(text, type = 'info') {
+const box = document.getElementById('logBox');
+const now = new Date().toLocaleTimeString('es-ES', { hour12: false });
+const cls = type === 'ok' ? 'log-ok' : type === 'warn' ? 'log-warn' : type === 'err' ? 'log-err' : 'log-info';
+const entry = document.createElement('div');
+entry.className = 'log-entry';
+entry.innerHTML = <span class="log-time">[${now}]</span> <span class="${cls}">${text}</span>;
+box.prepend(entry);
+}
+function clearLogs() {
+document.getElementById('logBox').innerHTML = '';
+}
