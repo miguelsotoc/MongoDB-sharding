@@ -544,17 +544,18 @@
           zone: {
             title: "Zone Sharding: Soberanía de Datos y Baja Latencia Local",
             desc: "Asocia rangos de la Shard Key con etiquetas físicas de región (EU, US, LATAM) para cumplir normativas como GDPR."
-          },
-          compare: {
-            title: "Matriz de Decisión de Arquitectura Sharding",
-            desc: "Compara el impacto de cada estrategia en latencia, enrutamiento y cumplimiento normativo."
-          }
+},
+compare: {
+title: "Matriz de Decisión de Arquitectura Sharding",
+desc: "Compara el impacto de cada estrategia en latencia, enrutamiento y cumplimiento normativo."
+}
 },
 compareRows: [
-["<strong>Hashed Sharding</strong>", "✅ Uniforme (Sin hotspots)", "⚠️ Scatter-Gather", "❌ No garantiza región", "Ingesta masiva IoT, eventos, logs o IDs secuenciales."],
-["<strong>Ranged Sharding</strong>", "❌ Riesgo de Hotspot si es monotónica", "✅ Targeted (Muy rápida)", "❌ No garantiza región", "Búsquedas frecuentes por rangos de valores bien distribuidos."],
-["<strong>Zone Sharding</strong>", "⚖️ Controlada por etiqueta", "✅ Targeted por zona", "✅ Aislamiento físico total", "Aplicaciones globales con soberanía de datos (UE / US / LATAM)."]
-]},
+["Hashed Sharding", "✅ Uniforme (Sin hotspots)", "⚠️ Scatter-Gather", "❌ No garantiza región", "Ingesta masiva IoT, eventos, logs o IDs secuenciales."],
+["Ranged Sharding", "❌ Riesgo de Hotspot si es monotónica", "✅ Targeted (Muy rápida)", "❌ No garantiza región", "Búsquedas frecuentes por rangos de valores bien distribuidos."],
+["Zone Sharding", "⚖️ Controlada por etiqueta", "✅ Targeted por zona", "✅ Aislamiento físico total", "Aplicaciones globales con soberanía de datos (UE / US / LATAM)."]
+]
+},
 en: {
 headerTitle: "Sharding Strategy & Horizontal Scaling",
 tabHashed: "Hashed Sharding (Even Distribution)",
@@ -737,9 +738,9 @@ renderCompareTable();
 }
 function renderCompareTable() {
 const tbody = document.getElementById('compareBody');
-tbody.innerHTML = i18n[currentLang].compareRows.map(row => `
-${row.map(cell => <td>${cell}</td>).join('')}
-`).join('');
+tbody.innerHTML = i18n[currentLang].compareRows.map(row =>
+'' + row.map(cell => '' + cell + '').join('') + ''
+).join('');
 }
 function initShards() {
 configDegraded = false;
@@ -780,23 +781,34 @@ if (mode === 'hotspot') extraClass += ' hotspot-warn';
 }
 const chunksHtml = s.chunks.map((c, idx) => {
 const isLastHot = (currentScenario === 'ranged' && s.id === 2 && idx === s.chunks.length - 1);
-return `<div class="chunk-bar isHit ? 'highlight' : '' {isLastHot && isHit ? 'hotspot' : ''}">Chunk ${idx + 1}
-${c}
-  `;
-}).join('');const statusBadge = !s.online
-? <span class="node-tag tag-err">OFFLINE</span>
-: (s.zone ? <span class="zone-badge">\${s.zone}</span> : <span class="node-tag">\${s.region}</span>);
-grid.innerHTML += `
-🗄️ ${s.name}
-${statusBadge}
-${s.online ? 'P' : 'X'}
-${s.online ? 'S1' : 'X'}
-${s.online ? 'S2' : 'X'}
-${s.docs}k docs
-Shard Key Ranges
-~128 MB/chunk
-${chunksHtml}
-`;});
+const barClass = 'chunk-bar' + (isHit ? ' highlight' : '') + (isLastHot && isHit ? ' hotspot' : '');
+return 'Chunk ' + (idx + 1) + '' + c + '';
+}).join('');
+const statusBadge = !s.online
+? 'OFFLINE'
+: (s.zone ? '' + s.zone + '' : '' + s.region + '');
+const pClass = s.online ? 'rs-node primary' : 'rs-node down';
+const sClass = s.online ? 'rs-node' : 'rs-node down';
+grid.innerHTML +=
+'<div class="shard-card ' + extraClass + '" onclick="toggleShardById(' + s.id + ')">' +
+'<div class="node-header">' +
+'<span class="node-title">🗄️ ' + s.name + '</span>' +
+statusBadge +
+'</div>' +
+'<div class="rs-mini">' +
+'<span class="' + pClass + '">' + (s.online ? 'P' : 'X') + '</span>' +
+'<span class="' + sClass + '">' + (s.online ? 'S1' : 'X') + '</span>' +
+'<span class="' + sClass + '">' + (s.online ? 'S2' : 'X') + '</span>' +
+'<span style="margin-left:auto; color:var(--text-muted);">' + s.docs + 'k docs</span>' +
+'</div>' +
+'<div class="chunks-container">' +
+'<div class="chunks-header">' +
+'<span>Shard Key Ranges</span>' +
+'<span>~128 MB/chunk</span>' +
+'</div>' +
+chunksHtml +
+'</div>' +
+'</div>';});
 }
 function toggleShardById(id) {
 if (currentScenario === 'compare') return;
@@ -808,16 +820,16 @@ document.getElementById('btnFailShard').classList.toggle('fault-active', !s.onli
 renderShards();
 if (!s.online) {
 addLog(
-currentLang === 'es' ? FALLA INYECTADA: ${s.name} perdió quórum (OFFLINE). Los chunks en este Shard quedan inaccesibles. :
-currentLang === 'en' ? FAULT INJECTED: ${s.name} lost quorum (OFFLINE). Chunks on this shard are unreachable. :
-FALHA INJETADA: ${s.name} perdeu quórum (OFFLINE). Chunks neste Shard estão inacessíveis.,
+currentLang === 'es' ? 'FALLA INYECTADA: ' + s.name + ' perdió quórum (OFFLINE). Los chunks en este Shard quedan inaccesibles.' :
+currentLang === 'en' ? 'FAULT INJECTED: ' + s.name + ' lost quorum (OFFLINE). Chunks on this shard are unreachable.' :
+'FALHA INJETADA: ' + s.name + ' perdeu quórum (OFFLINE). Chunks neste Shard estão inacessíveis.',
 'err'
 );
 } else {
 addLog(
-currentLang === 'es' ? RECUPERACIÓN: ${s.name} restaurado y sincronizado con el clúster. :
-currentLang === 'en' ? RECOVERY: ${s.name} restored and synced with the cluster. :
-RECUPERAÇÃO: ${s.name} restaurado e sincronizado com o cluster.,
+currentLang === 'es' ? 'RECUPERACIÓN: ' + s.name + ' restaurado y sincronizado con el clúster.' :
+currentLang === 'en' ? 'RECOVERY: ' + s.name + ' restored and synced with the cluster.' :
+'RECUPERAÇÃO: ' + s.name + ' restaurado e sincronizado com o cluster.',
 'ok'
 );
 }
@@ -831,16 +843,16 @@ document.getElementById('btnFailConfig').classList.toggle('fault-active', config
 updateConfigVisual();
 if (configDegraded) {
 addLog(
-currentLang === 'es' ? CONFIG SERVERS DEGRADADOS: Pérdida de quórum en CSRS. mongos sigue enrutando vía caché, pero el Balancer y las divisiones de chunks están congelados. :
-currentLang === 'en' ? CONFIG SERVERS DEGRADED: CSRS lost quorum. mongos keeps routing from cache, but Balancer and chunk splits are frozen. :
-CONFIG SERVERS DEGRADADOS: CSRS perdeu quórum. mongos continua roteando via cache, mas Balancer e splits estão congelados.,
+currentLang === 'es' ? 'CONFIG SERVERS DEGRADADOS: Pérdida de quórum en CSRS. mongos sigue enrutando vía caché, pero el Balancer y las divisiones de chunks están congelados.' :
+currentLang === 'en' ? 'CONFIG SERVERS DEGRADED: CSRS lost quorum. mongos keeps routing from cache, but Balancer and chunk splits are frozen.' :
+'CONFIG SERVERS DEGRADADOS: CSRS perdeu quórum. mongos continua roteando via cache, mas Balancer e splits estão congelados.',
 'warn'
 );
 } else {
 addLog(
-currentLang === 'es' ? CONFIG SERVERS RESTAURADOS: Quórum de 3 nodos activo. Metadatos y Balancer operativos. :
-currentLang === 'en' ? CONFIG SERVERS RESTORED: 3-node quorum active. Metadata writes & Balancer operational. :
-CONFIG SERVERS RESTAURADOS: Quórum de 3 nós ativo. Metadados e Balancer operacionais.,
+currentLang === 'es' ? 'CONFIG SERVERS RESTAURADOS: Quórum de 3 nodos activo. Metadatos y Balancer operativos.' :
+currentLang === 'en' ? 'CONFIG SERVERS RESTORED: 3-node quorum active. Metadata writes & Balancer operational.' :
+'CONFIG SERVERS RESTAURADOS: Quórum de 3 nós ativo. Metadados e Balancer operacionais.',
 'ok'
 );
 }
@@ -902,38 +914,38 @@ const s = shards[target];
 if (!s.online) {
 renderShards([], 'ok');
 updateMetrics('ERROR (Shard Down)', 'timeout');
-addLog(WRITE FAILED: Hash asignado a ${s.name}, pero el Shard está OFFLINE (HostUnreachable)., 'err');
+addLog('WRITE FAILED: Hash asignado a ' + s.name + ', pero el Shard está OFFLINE (HostUnreachable).', 'err');
 return;
 }
 s.docs += 15;
 renderShards([target], 'ok');
 updateMetrics('1 / 3', '12 ms');
-addLog(INSERT (Hashed): Enrutado uniformemente a ${s.name}., 'ok');
+addLog('INSERT (Hashed): Enrutado uniformemente a ' + s.name + '.', 'ok');
 } else if (currentScenario === 'ranged') {
 const s = shards [2];
 if (!s.online) {
 renderShards([], 'ok');
 updateMetrics('ERROR (Hotspot Down)', 'timeout');
-addLog(WRITE FAILED: El rango actual pertenece a ${s.name} y está OFFLINE., 'err');
+addLog('WRITE FAILED: El rango actual pertenece a ' + s.name + ' y está OFFLINE.', 'err');
 return;
 }
 s.docs += 35;
 renderShards( [2], 'hotspot');
 updateMetrics('1 / 3 (Hotspot)', '48 ms');
-addLog(INSERT (Ranged): Llave monotónica -> 100% del tráfico golpea ${s.name}. ¡Hotspot!, 'err');
+addLog('INSERT (Ranged): Llave monotónica -> 100% del tráfico golpea ' + s.name + '. ¡Hotspot!', 'err');
 } else if (currentScenario === 'zone') {
 const pickIdx = Math.floor(Math.random() * 3);
 const s = shards[pickIdx];
 if (!s.online) {
 renderShards([], 'ok');
 updateMetrics('ERROR (Zone Down)', 'timeout');
-addLog(WRITE FAILED: ${s.name} (${s.zone}) está OFFLINE. Por soberanía de datos no se redirige a otra región., 'err');
+addLog('WRITE FAILED: ' + s.name + ' (' + s.zone + ') está OFFLINE. Por soberanía de datos no se redirige a otra región.', 'err');
 return;
 }
 s.docs += 15;
 renderShards([pickIdx], 'ok');
 updateMetrics('1 / 3 (Local)', '14 ms');
-addLog(INSERT (Zone Sharding): Retenido localmente en ${s.name} (${s.zone})., 'ok');
+addLog('INSERT (Zone Sharding): Retenido localmente en ' + s.name + ' (' + s.zone + ').', 'ok');
 }
 }
 function simulateQuery(isTargeted) {
@@ -945,33 +957,33 @@ const s = shards[target];
 if (!s.online) {
 renderShards([], 'ok');
 updateMetrics('ERROR (1 Shard Down)', 'timeout');
-addLog(QUERY TARGETED FAILED: El documento reside en ${s.name} (OFFLINE). Los demás Shards siguen sanos (Fault Isolation)., 'err');
+addLog('QUERY TARGETED FAILED: El documento reside en ' + s.name + ' (OFFLINE). Los demás Shards siguen sanos (Fault Isolation).', 'err');
 return;
 }
 renderShards([target], 'ok');
 updateMetrics('1 / 3', '8 ms');
-addLog(QUERY TARGETED: Filtro incluye Shard Key -> mongos consulta solo ${s.name} (SINGLE_SHARD)., 'ok');
+addLog('QUERY TARGETED: Filtro incluye Shard Key -> mongos consulta solo ' + s.name + ' (SINGLE_SHARD).', 'ok');
 } else {
 const onlineIds = shards.filter(s => s.online).map(s => s.id);
 if (onlineIds.length < 3) {
 renderShards(onlineIds, 'scatter');
-updateMetrics(${onlineIds.length} / 3 (Parcial), '55 ms');
-addLog(SCATTER-GATHER DEGRADADO: Broadcast a todos los Shards, pero ${3 - onlineIds.length} Shard está OFFLINE. Falla si no se usa allowPartialResults., 'err');
+updateMetrics(onlineIds.length + ' / 3 (Parcial)', '55 ms');
+addLog('SCATTER-GATHER DEGRADADO: Broadcast a todos los Shards, pero ' + (3 - onlineIds.length) + ' Shard está OFFLINE. Falla si no se usa allowPartialResults.', 'err');
 return;
 }
 renderShards( [0, 1, 2], 'scatter');
 updateMetrics('3 / 3 (Broadcast)', '65 ms');
-addLog(SCATTER-GATHER: Filtro omite Shard Key -> mongos hace broadcast a los 3 Shards (SHARD_MERGE)., 'warn');
+addLog('SCATTER-GATHER: Filtro omite Shard Key -> mongos hace broadcast a los 3 Shards (SHARD_MERGE).', 'warn');
 }
 }
 function runBalancer() {
 if (currentScenario === 'compare') return;
 if (configDegraded) {
-addLog(BALANCER BLOQUEADO: Los Config Servers están en modo SOLO LECTURA (sin quórum). No se pueden migrar chunks., 'err');
+addLog('BALANCER BLOQUEADO: Los Config Servers están en modo SOLO LECTURA (sin quórum). No se pueden migrar chunks.', 'err');
 return;
 }
 if (shards.some(s => !s.online)) {
-addLog(BALANCER PAUSADO: Hay un Shard OFFLINE en el clúster. Las migraciones se detienen por seguridad., 'warn');
+addLog('BALANCER PAUSADO: Hay un Shard OFFLINE en el clúster. Las migraciones se detienen por seguridad.', 'warn');
 return;
 }
 const cfg = document.getElementById('configNode');
@@ -986,9 +998,9 @@ shards [1].chunks.push("[2026-01 -> 2026-06 (Migrado)]");
 shards [2].chunks = ["[2026-06 -> MaxKey]"];
 }
 renderShards( [1, 2], 'ok');
-addLog(BALANCER: Chunk dividido y migrado de Shard 03 a Shard 02. Metadatos actualizados en CSRS., 'info');
+addLog('BALANCER: Chunk dividido y migrado de Shard 03 a Shard 02. Metadatos actualizados en CSRS.', 'info');
 } else {
-addLog(BALANCER: Clúster equilibrado dentro del umbral óptimo de chunks., 'info');
+addLog('BALANCER: Clúster equilibrado dentro del umbral óptimo de chunks.', 'info');
 }
 }
 function resetCluster() {
@@ -1007,7 +1019,7 @@ const now = new Date().toLocaleTimeString('es-ES', { hour12: false });
 const cls = type === 'ok' ? 'log-ok' : type === 'warn' ? 'log-warn' : type === 'err' ? 'log-err' : 'log-info';
 const entry = document.createElement('div');
 entry.className = 'log-entry';
-entry.innerHTML = <span class="log-time">[${now}]</span> <span class="${cls}">${text}</span>;
+entry.innerHTML = '[' + now + '] ' + text + '';
 box.prepend(entry);
 }
 function clearLogs() {
