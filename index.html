@@ -679,7 +679,7 @@
 
       <div class="control-group">
         <label id="lblChaos" class="control-label">Simulación de Fallas (Chaos)</label>
-        <button id="btnFailShard" class="action-btn btn-danger" onclick="toggleShardFailure()">💥 Caída de Shard 02 (Offline)</button>
+        <button id="btnFailShard" class="action-btn btn-danger" onclick="toggleShardFailure()">💥 Alternar Caída Shard 02</button>
         <button id="btnFailConfig" class="action-btn btn-danger" onclick="toggleConfigFailure()">⚠️ Degradar Config Servers</button>
       </div>
 
@@ -801,33 +801,33 @@
         btnFailConfig: "⚠️ Degradar Config Servers",
         lblChunks: "Gestión de Chunks (Balancer)",
         btnBalancer: "⚖️ Ejecutar Balancer Manual",
-        btnReset: "↺ Reiniciar Clúster",
-        lblLegend: "Guía Visual",
-        legOk: "Ruta óptima / Targeted (1 Shard)",
-        legWarn: "Scatter-Gather (Todos los Shards)",
-        legErr: "Hotspot / Nodo No Disponible",
-        legZone: "Zone Tag (Aislamiento geográfico)",
-        lblLatency: "Latencia Est.:",
-        layerRouting: "Capa de Enrutamiento y Metadatos",
-        mongosDesc: "Caché de rutas activa · Enruta según Shard Key",
-        configOkTag: "3 Nodos RS · OK",
-        configErrTag: "SOLO LECTURA · SIN QUÓRUM",
-        configOkDesc: "Mapa autoritativo de Chunks y Zonas",
-        configErrDesc: "Caché en mongos activa · Balancer y Splits bloqueados",
-        layerShards: "Capa de Almacenamiento (Shards = Replica Sets · Clic en un Shard para simular falla)",
-        lblLogTitle: "📋 Bitácora de Operaciones, Enrutamiento y Fallas",
-        btnClearLog: "Limpiar",
-        footerTip: "Tip: Haz clic sobre cualquier Shard para simular una caída o pérdida de quórum.",
-        thStrat: "Estrategia",
-        thWrite: "Distribución de Escritura",
-        thRange: "Consultas de Rango",
-        thGdpr: "Cumplimiento Legal (GDPR)",
-        thWhen: "Cuándo elegirla",
-        scenarios: {
-            hashed: {
-            title: "Hashed Sharding: Distribución Uniforme de Escrituras",
-            desc: "Calcula un hash MD5 de la Shard Key para dispersar escrituras aleatoriamente y evitar cuellos de botella."
-            },
+        btnReset: "Reiniciar Clúster",
+lblLegend: "Guía Visual",
+legOk: "Ruta óptima / Targeted (1 Shard)",
+legWarn: "Scatter-Gather (Todos los Shards)",
+legErr: "Hotspot / Nodo No Disponible",
+legZone: "Zone Tag (Aislamiento geográfico)",
+lblLatency: "Latencia Est.:",
+layerRouting: "Capa de Enrutamiento y Metadatos",
+mongosDesc: "Caché de rutas activa · Enruta según Shard Key",
+configOkTag: "3 Nodos RS · OK",
+configErrTag: "SOLO LECTURA · SIN QUÓRUM",
+configOkDesc: "Mapa autoritativo de Chunks y Zonas",
+configErrDesc: "Caché en mongos activa · Balancer y Splits bloqueados",
+layerShards: "Capa de Almacenamiento (Shards = Replica Sets · Clic en un Shard para simular falla)",
+lblLogTitle: "📋 Bitácora de Operaciones, Enrutamiento y Fallas",
+btnClearLog: "Limpiar",
+footerTip: "Tip: Haz clic sobre cualquier Shard para simular una caída o pérdida de quórum.",
+thStrat: "Estrategia",
+thWrite: "Distribución de Escritura",
+thRange: "Consultas de Rango",
+thGdpr: "Cumplimiento Legal (GDPR)",
+thWhen: "Cuándo elegirla",
+scenarios: {
+hashed: {
+title: "Hashed Sharding: Distribución Uniforme de Escrituras",
+desc: "Calcula un hash MD5 de la Shard Key para dispersar escrituras aleatoriamente y evitar cuellos de botella."
+},
 ranged: {
 title: "Ranged Sharding: Consultas de Rango vs. Hotspots",
 desc: "Ordena los documentos por rangos contiguos. Si la llave crece con el tiempo (timestamp), todas las escrituras golpean el último Shard."
@@ -1305,3 +1305,10 @@ box.prepend(entry);
 function clearLogs() {
 document.getElementById('logBox').innerHTML = '';
 }
+// Inicialización
+applyTranslations();
+initShards();
+addLog('Visualizador de Arquitectura Sharding & Chaos inicializado.', 'ok');  
+
+
+```<FollowUp>
