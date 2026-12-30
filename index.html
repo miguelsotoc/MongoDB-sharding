@@ -22,11 +22,7 @@
       --accent-red: #FF4D4D;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -48,34 +44,11 @@
       gap: 16px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .brand svg {
-      height: 28px;
-      width: auto;
-    }
-
-    .brand-divider {
-      height: 24px;
-      width: 1px;
-      background-color: var(--border-color);
-    }
-
-    .brand h1 {
-      font-size: 1.05rem;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
-
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .brand { display: flex; align-items: center; gap: 16px; }
+    .brand svg { height: 28px; width: auto; }
+    .brand-divider { height: 24px; width: 1px; background-color: var(--border-color); }
+    .brand h1 { font-size: 1.05rem; font-weight: 600; letter-spacing: -0.01em; }
+    .header-right { display: flex; align-items: center; gap: 12px; }
 
     .lang-switcher {
       display: flex;
@@ -96,14 +69,8 @@
       transition: all 0.15s;
     }
 
-    .lang-btn:hover {
-      color: var(--text-main);
-    }
-
-    .lang-btn.active {
-      background-color: var(--mongo-green);
-      color: #001E2B;
-    }
+    .lang-btn:hover { color: var(--text-main); }
+    .lang-btn.active { background-color: var(--mongo-green); color: #001E2B; }
 
     .badge-arch {
       background: var(--mongo-green-dim);
@@ -137,29 +104,11 @@
       white-space: nowrap;
     }
 
-    .tab-btn:hover {
-      color: var(--text-main);
-      background-color: rgba(255, 255, 255, 0.04);
-    }
+    .tab-btn:hover { color: var(--text-main); background-color: rgba(255, 255, 255, 0.04); }
+    .tab-btn.active { background-color: var(--bg-card); color: var(--mongo-green); border-color: var(--mongo-green); font-weight: 600; }
 
-    .tab-btn.active {
-      background-color: var(--bg-card);
-      color: var(--mongo-green);
-      border-color: var(--mongo-green);
-      font-weight: 600;
-    }
-
-    .main-container {
-      display: grid;
-      grid-template-columns: 320px 1fr;
-      flex: 1;
-    }
-
-    @media (max-width: 960px) {
-      .main-container {
-        grid-template-columns: 1fr;
-      }
-    }
+    .main-container { display: grid; grid-template-columns: 320px 1fr; flex: 1; }
+    @media (max-width: 960px) { .main-container { grid-template-columns: 1fr; } }
 
     aside {
       background-color: var(--bg-panel);
@@ -170,19 +119,8 @@
       gap: 18px;
     }
 
-    .control-group {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .control-label {
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
+    .control-group { display: flex; flex-direction: column; gap: 8px; }
+    .control-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); font-weight: 600; }
 
     select, button.action-btn {
       width: 100%;
@@ -198,53 +136,22 @@
       text-align: center;
     }
 
-    select {
-      text-align: left;
-    }
+    select { text-align: left; }
+    select:focus { outline: none; border-color: var(--mongo-green); }
 
-    select:focus {
-      outline: none;
-      border-color: var(--mongo-green);
-    }
-
-    .btn-primary {
-      background-color: var(--mongo-green) !important;
-      color: #001E2B !important;
-      font-weight: 700;
-      border: none !important;
-    }
-
-    .btn-primary:hover {
-      filter: brightness(1.08);
-    }
-
-    .btn-secondary:hover {
-      border-color: var(--mongo-green);
-      background-color: #123E52;
-    }
+    .btn-primary { background-color: var(--mongo-green) !important; color: #001E2B !important; font-weight: 700; border: none !important; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-secondary:hover { border-color: var(--mongo-green); background-color: #123E52; }
 
     .btn-danger {
       border-color: rgba(255, 77, 77, 0.5) !important;
       color: #FF8080 !important;
       background-color: rgba(255, 77, 77, 0.08) !important;
     }
+    .btn-danger:hover { background-color: rgba(255, 77, 77, 0.18) !important; border-color: var(--accent-red) !important; }
+    .btn-danger.fault-active { background-color: var(--accent-red) !important; color: #FFFFFF !important; font-weight: 600; }
 
-    .btn-danger:hover {
-      background-color: rgba(255, 77, 77, 0.18) !important;
-      border-color: var(--accent-red) !important;
-    }
-
-    .btn-danger.fault-active {
-      background-color: var(--accent-red) !important;
-      color: #FFFFFF !important;
-      font-weight: 600;
-    }
-
-    .btn-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
+    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
     .legend {
       background-color: var(--bg-dark);
@@ -257,28 +164,10 @@
       gap: 7px;
     }
 
-    .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--text-muted);
-    }
+    .legend-item { display: flex; align-items: center; gap: 8px; color: var(--text-muted); }
+    .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
 
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .canvas-area {
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      position: relative;
-      overflow-x: hidden;
-    }
+    .canvas-area { padding: 22px; display: flex; flex-direction: column; gap: 18px; position: relative; overflow-x: hidden; }
 
     .scenario-banner {
       background-color: var(--bg-panel);
@@ -293,52 +182,15 @@
       gap: 12px;
     }
 
-    .scenario-banner h2 {
-      font-size: 0.98rem;
-      margin-bottom: 4px;
-    }
+    .scenario-banner h2 { font-size: 0.98rem; margin-bottom: 4px; }
+    .scenario-banner p { font-size: 0.84rem; color: var(--text-muted); }
 
-    .scenario-banner p {
-      font-size: 0.84rem;
-      color: var(--text-muted);
-    }
+    .metrics-pill { display: flex; gap: 10px; font-family: 'Source Code Pro', monospace; font-size: 0.8rem; }
+    .metric-box { background-color: var(--bg-dark); border: 1px solid var(--border-color); padding: 6px 12px; border-radius: 6px; }
+    .metric-box span { color: var(--mongo-green); font-weight: 600; }
 
-    .metrics-pill {
-      display: flex;
-      gap: 10px;
-      font-family: 'Source Code Pro', monospace;
-      font-size: 0.8rem;
-    }
-
-    .metric-box {
-      background-color: var(--bg-dark);
-      border: 1px solid var(--border-color);
-      padding: 6px 12px;
-      border-radius: 6px;
-    }
-
-    .metric-box span {
-      color: var(--mongo-green);
-      font-weight: 600;
-    }
-
-    .arch-diagram {
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-      position: relative;
-      padding: 6px 0;
-    }
-
-    .layer {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      position: relative;
-      z-index: 2;
-    }
-
+    .arch-diagram { display: flex; flex-direction: column; gap: 24px; position: relative; padding: 6px 0; }
+    .layer { display: flex; flex-direction: column; align-items: center; gap: 10px; position: relative; z-index: 2; }
     .layer-title {
       font-size: 0.72rem;
       text-transform: uppercase;
@@ -350,13 +202,7 @@
       border: 1px solid var(--border-color);
     }
 
-    .nodes-row {
-      display: flex;
-      justify-content: center;
-      gap: 20px;
-      flex-wrap: wrap;
-      width: 100%;
-    }
+    .nodes-row { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; width: 100%; }
 
     .node-card {
       background-color: var(--bg-card);
@@ -368,48 +214,13 @@
       position: relative;
     }
 
-    .node-card.active-pulse {
-      border-color: var(--mongo-green);
-      box-shadow: 0 0 18px rgba(0, 237, 100, 0.35);
-      transform: translateY(-2px);
-    }
+    .node-card.active-pulse { border-color: var(--mongo-green); box-shadow: 0 0 18px rgba(0, 237, 100, 0.35); transform: translateY(-2px); }
+    .node-card.degraded { border-color: var(--accent-red); background-color: rgba(255, 77, 77, 0.1); box-shadow: 0 0 16px rgba(255, 77, 77, 0.25); }
 
-    .node-card.degraded {
-      border-color: var(--accent-red);
-      background-color: rgba(255, 77, 77, 0.1);
-      box-shadow: 0 0 16px rgba(255, 77, 77, 0.25);
-    }
-
-    .node-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      gap: 8px;
-    }
-
-    .node-title {
-      font-weight: 700;
-      font-size: 0.88rem;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .node-tag {
-      font-family: 'Source Code Pro', monospace;
-      font-size: 0.7rem;
-      padding: 2px 6px;
-      border-radius: 4px;
-      background-color: var(--bg-dark);
-      color: var(--text-muted);
-    }
-
-    .node-tag.tag-err {
-      background-color: rgba(255, 77, 77, 0.2);
-      color: #FF8080;
-      border: 1px solid var(--accent-red);
-    }
+    .node-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
+    .node-title { font-weight: 700; font-size: 0.88rem; display: flex; align-items: center; gap: 6px; }
+    .node-tag { font-family: 'Source Code Pro', monospace; font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; background-color: var(--bg-dark); color: var(--text-muted); }
+    .node-tag.tag-err { background-color: rgba(255, 77, 77, 0.2); color: #FF8080; border: 1px solid var(--accent-red); }
 
     .zone-badge {
       font-size: 0.7rem;
@@ -421,12 +232,7 @@
       border: 1px solid rgba(0, 163, 224, 0.4);
     }
 
-    .shards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 18px;
-      width: 100%;
-    }
+    .shards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; width: 100%; }
 
     .shard-card {
       background-color: var(--bg-card);
@@ -437,59 +243,16 @@
       cursor: pointer;
     }
 
-    .shard-card:hover {
-      border-color: #2E6A87;
-    }
+    .shard-card:hover { border-color: #2E6A87; }
+    .shard-card.active-pulse { border-color: var(--mongo-green); box-shadow: 0 0 20px rgba(0, 237, 100, 0.3); }
+    .shard-card.scatter-pulse { border-color: var(--accent-amber); box-shadow: 0 0 20px rgba(255, 192, 16, 0.3); }
+    .shard-card.hotspot-warn { border-color: var(--accent-red); box-shadow: 0 0 20px rgba(255, 77, 77, 0.35); }
+    .shard-card.offline { opacity: 0.55; border-color: var(--accent-red); border-style: dashed; background-color: #16181D; }
 
-    .shard-card.active-pulse {
-      border-color: var(--mongo-green);
-      box-shadow: 0 0 20px rgba(0, 237, 100, 0.3);
-    }
-
-    .shard-card.scatter-pulse {
-      border-color: var(--accent-amber);
-      box-shadow: 0 0 20px rgba(255, 192, 16, 0.3);
-    }
-
-    .shard-card.hotspot-warn {
-      border-color: var(--accent-red);
-      box-shadow: 0 0 20px rgba(255, 77, 77, 0.35);
-    }
-
-    .shard-card.offline {
-      opacity: 0.55;
-      border-color: var(--accent-red);
-      border-style: dashed;
-      background-color: #16181D;
-    }
-
-    .rs-mini {
-      display: flex;
-      gap: 6px;
-      margin: 8px 0 12px 0;
-      font-size: 0.72rem;
-      font-family: 'Source Code Pro', monospace;
-      align-items: center;
-    }
-
-    .rs-node {
-      padding: 2px 6px;
-      border-radius: 4px;
-      background-color: var(--bg-dark);
-      border: 1px solid var(--border-color);
-      color: var(--text-muted);
-    }
-
-    .rs-node.primary {
-      border-color: var(--mongo-green);
-      color: var(--mongo-green);
-      font-weight: 600;
-    }
-
-    .rs-node.down {
-      border-color: var(--accent-red);
-      color: var(--accent-red);
-    }
+    .rs-mini { display: flex; gap: 6px; margin: 8px 0 12px 0; font-size: 0.72rem; font-family: 'Source Code Pro', monospace; align-items: center; }
+    .rs-node { padding: 2px 6px; border-radius: 4px; background-color: var(--bg-dark); border: 1px solid var(--border-color); color: var(--text-muted); }
+    .rs-node.primary { border-color: var(--mongo-green); color: var(--mongo-green); font-weight: 600; }
+    .rs-node.down { border-color: var(--accent-red); color: var(--accent-red); }
 
     .chunks-container {
       display: flex;
@@ -501,13 +264,7 @@
       border: 1px solid var(--border-color);
     }
 
-    .chunks-header {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.74rem;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-    }
+    .chunks-header { display: flex; justify-content: space-between; font-size: 0.74rem; color: var(--text-muted); margin-bottom: 4px; }
 
     .chunk-bar {
       display: flex;
@@ -522,16 +279,8 @@
       transition: all 0.3s;
     }
 
-    .chunk-bar.highlight {
-      background-color: rgba(0, 237, 100, 0.22);
-      border-color: var(--mongo-green);
-      color: #fff;
-    }
-
-    .chunk-bar.hotspot {
-      background-color: rgba(255, 77, 77, 0.25);
-      border-color: var(--accent-red);
-    }
+    .chunk-bar.highlight { background-color: rgba(0, 237, 100, 0.22); border-color: var(--mongo-green); color: #fff; }
+    .chunk-bar.hotspot { background-color: rgba(255, 77, 77, 0.25); border-color: var(--accent-red); }
 
     .comparison-view {
       display: none;
@@ -542,23 +291,9 @@
       overflow-x: auto;
     }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.86rem;
-    }
-
-    th, td {
-      text-align: left;
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--border-color);
-    }
-
-    th {
-      color: var(--mongo-green);
-      font-weight: 600;
-      background-color: var(--bg-dark);
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border-color); }
+    th { color: var(--mongo-green); font-weight: 600; background-color: var(--bg-dark); }
 
     .log-panel {
       background-color: #00151F;
@@ -582,12 +317,7 @@
       font-weight: 600;
     }
 
-    .log-entry {
-      padding: 4px 0;
-      border-bottom: 1px solid rgba(28, 69, 88, 0.4);
-      line-height: 1.4;
-    }
-
+    .log-entry { padding: 4px 0; border-bottom: 1px solid rgba(28, 69, 88, 0.4); line-height: 1.4; }
     .log-time { color: var(--text-muted); }
     .log-ok { color: var(--mongo-green); }
     .log-warn { color: var(--accent-amber); }
@@ -783,49 +513,48 @@
         btnReset: "↺ Reiniciar Clúster",
         lblLegend: "Guía Visual",
         legOk: "Ruta óptima / Targeted (1 Shard)",
-        legWarn: "Scatter-Gather(Todos los Shards)",
-legErr: "Hotspot / Nodo No Disponible",
-legZone: "Zone Tag (Aislamiento geográfico)",
-lblLatency: "Latencia Est.:",
-layerRouting: "Capa de Enrutamiento y Metadatos",
-mongosDesc: "Caché de rutas activa · Enruta según Shard Key",
-configOkTag: "3 Nodos RS · OK",
-configErrTag: "SOLO LECTURA · SIN QUÓRUM",
-configOkDesc: "Mapa autoritativo de Chunks y Zonas",
-configErrDesc: "Caché en mongos activa · Balancer y Splits bloqueados",
-layerShards: "Capa de Almacenamiento (Shards = Replica Sets · Clic en un Shard para simular falla)",
-lblLogTitle: "📋 Bitácora de Operaciones, Enrutamiento y Fallas",
-btnClearLog: "Limpiar",
-footerTip: "Tip: Haz clic sobre cualquier Shard para simular una caída o pérdida de quórum.",
-thStrat: "Estrategia",
-thWrite: "Distribución de Escritura",
-thRange: "Consultas de Rango",
-thGdpr: "Cumplimiento Legal (GDPR)",
-thWhen: "Cuándo elegirla",
-scenarios: {
-hashed: {
-title: "Hashed Sharding: Distribución Uniforme de Escrituras",
-desc: "Calcula un hash MD5 de la Shard Key para dispersar escrituras aleatoriamente y evitar cuellos de botella."
-},
-ranged: {
-title: "Ranged Sharding: Consultas de Rango vs. Hotspots",
-desc: "Ordena los documentos por rangos contiguos. Si la llave crece con el tiempo (timestamp), todas las escrituras golpean el último Shard."
-},
-zone: {
-title: "Zone Sharding: Soberanía de Datos y Baja Latencia Local",
-desc: "Asocia rangos de la Shard Key con etiquetas físicas de región (EU, US, LATAM) para cumplir normativas como GDPR."
-},
-compare: {
-title: "Matriz de Decisión de Arquitectura Sharding",
-desc: "Compara el impacto de cada estrategia en latencia, enrutamiento y cumplimiento normativo."
-}
+        legWarn: "Scatter-Gather (Todos los Shards)",
+        legErr: "Hotspot / Nodo No Disponible",
+        legZone: "Zone Tag (Aislamiento geográfico)",
+        lblLatency: "Latencia Est.:",
+        layerRouting: "Capa de Enrutamiento y Metadatos",
+        mongosDesc: "Caché de rutas activa · Enruta según Shard Key",
+        configOkTag: "3 Nodos RS · OK",
+        configErrTag: "SOLO LECTURA · SIN QUÓRUM",
+        configOkDesc: "Mapa autoritativo de Chunks y Zonas",
+        configErrDesc: "Caché en mongos activa · Balancer y Splits bloqueados",
+        layerShards: "Capa de Almacenamiento (Shards = Replica Sets · Clic en un Shard para simular falla)",
+        lblLogTitle: "📋 Bitácora de Operaciones, Enrutamiento y Fallas",
+        btnClearLog: "Limpiar",
+        footerTip: "Tip: Haz clic sobre cualquier Shard para simular una caída o pérdida de quórum.",
+        thStrat: "Estrategia",
+        thWrite: "Distribución de Escritura",
+        thRange: "Consultas de Rango",
+        thGdpr: "Cumplimiento Legal (GDPR)",
+        thWhen: "Cuándo elegirla",
+        scenarios: {
+          hashed: {
+            title: "Hashed Sharding: Distribución Uniforme de Escrituras",
+            desc: "Calcula un hash MD5 de la Shard Key para dispersar escrituras aleatoriamente y evitar cuellos de botella."
+          },
+          ranged: {
+            title: "Ranged Sharding: Consultas de Rango vs. Hotspots",
+            desc: "Ordena los documentos por rangos contiguos. Si la llave crece con el tiempo (timestamp), todas las escrituras golpean el último Shard."
+          },
+          zone: {
+            title: "Zone Sharding: Soberanía de Datos y Baja Latencia Local",
+            desc: "Asocia rangos de la Shard Key con etiquetas físicas de región (EU, US, LATAM) para cumplir normativas como GDPR."
+          },
+          compare: {
+            title: "Matriz de Decisión de Arquitectura Sharding",
+            desc: "Compara el impacto de cada estrategia en latencia, enrutamiento y cumplimiento normativo."
+          }
 },
 compareRows: [
-["Hashed Sharding", "✅ Uniforme (Sin hotspots)", "⚠️ Scatter-Gather", "❌ No garantiza región", "Ingesta masiva IoT, eventos, logs o IDs secuenciales."],
-["Ranged Sharding", "❌ Riesgo de Hotspot si es monotónica", "✅ Targeted (Muy rápida)", "❌ No garantiza región", "Búsquedas frecuentes por rangos de valores bien distribuidos."],
-["Zone Sharding", "⚖️ Controlada por etiqueta", "✅ Targeted por zona", "✅ Aislamiento físico total", "Aplicaciones globales con soberanía de datos (UE / US / LATAM)."]
-]
-},
+["<strong>Hashed Sharding</strong>", "✅ Uniforme (Sin hotspots)", "⚠️ Scatter-Gather", "❌ No garantiza región", "Ingesta masiva IoT, eventos, logs o IDs secuenciales."],
+["<strong>Ranged Sharding</strong>", "❌ Riesgo de Hotspot si es monotónica", "✅ Targeted (Muy rápida)", "❌ No garantiza región", "Búsquedas frecuentes por rangos de valores bien distribuidos."],
+["<strong>Zone Sharding</strong>", "⚖️ Controlada por etiqueta", "✅ Targeted por zona", "✅ Aislamiento físico total", "Aplicaciones globales con soberanía de datos (UE / US / LATAM)."]
+]},
 en: {
 headerTitle: "Sharding Strategy & Horizontal Scaling",
 tabHashed: "Hashed Sharding (Even Distribution)",
@@ -1287,3 +1016,6 @@ document.getElementById('logBox').innerHTML = '';
 applyTranslations();
 initShards();
 addLog('Visualizador de Arquitectura Sharding & Chaos inicializado.', 'ok');
+</script>
+</body>
+</html>
